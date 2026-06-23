@@ -7,6 +7,7 @@ import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ElevationGraph } from '@/components/elevation-graph';
 import { RouteCard } from '@/components/route-card';
+import { RouteMap } from '@/components/route-map';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
@@ -104,7 +105,12 @@ export default function Plan() {
               rank={i + 1}
               onPress={() => setExpanded(expanded === i ? null : i)}
             />
-            {expanded === i && <ElevationGraph samples={route.profile} />}
+            {expanded === i && (
+              <>
+                <RouteMap coordinates={route.geometry.coordinates} />
+                <ElevationGraph samples={route.profile} />
+              </>
+            )}
           </View>
         ))}
       </View>
