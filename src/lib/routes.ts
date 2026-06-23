@@ -1,4 +1,5 @@
 import type { GeocodeResult } from '@/lib/mapbox';
+import type { SavedRoute } from '@/lib/saved-route-view';
 import { supabase } from '@/lib/supabase';
 import type { PlannedRoute, Vehicle } from '@/lib/types';
 
@@ -32,12 +33,12 @@ export async function saveRoute(userId: string, input: SaveRouteInput) {
   if (error) throw new Error(error.message);
 }
 
-export async function listSavedRoutes(userId: string) {
+export async function listSavedRoutes(userId: string): Promise<SavedRoute[]> {
   const { data, error } = await supabase
     .from('saved_routes')
     .select('*')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return (data ?? []) as SavedRoute[];
 }

@@ -1,7 +1,8 @@
 // Plan screen: enter origin + destination, pick a vehicle, and get routes ranked
-// by hilliness with an expandable elevation graph. Falls back to demo routes when
-// no Mapbox token is configured so the flow is usable without a backend.
+// by hilliness with an expandable elevation graph + map. Signed-in riders can save
+// a route. Falls back to demo routes when no Mapbox token is configured.
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -14,9 +15,11 @@ import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
 import { demoPlan } from '@/lib/demo';
-import { geocode, isMapboxConfigured } from '@/lib/mapbox';
+import { geocode, isMapboxConfigured, type GeocodeResult } from '@/lib/mapbox';
 import { planRoutes } from '@/lib/planner';
+import { saveRoute } from '@/lib/routes';
 import type { PlannedRoute, Vehicle } from '@/lib/types';
 
 function notify(title: string, message: string) {
@@ -29,16 +32,39 @@ function notify(title: string, message: string) {
 
 export default function Plan() {
   const colors = useTheme();
+  const { session } = useAuth();
+  const queryClient = useQueryClient();
+
   const [origin, setOrigin] = useState('');
   const [dest, setDest] = useState('');
   const [vehicle, setVehicle] = useState<Vehicle>('bike');
   const [routes, setRoutes] = useState<PlannedRoute[]>([]);
+  const [endpoints, setEndpoints] = useState<{ o: GeocodeResult; d: GeocodeResult } | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [savedIdx, setSavedIdx] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
+
+  const saveMutation = useMutation({
+    mutationFn: (route: PlannedRoute) => {
+      if (!session?.user || !endpoints) throw new Error('Cannot save this route.');
+      return saveRoute(session.user.id, {
+        origin: endpoints.o,
+        dest: endpoints.d,
+        vehicle,
+        route,
+      });
+    },
+    onSuccess: (_data, route) => {
+      setSavedIdx((prev) => new Set(prev).add(routes.indexOf(route)));
+      queryClient.invalidateQueries({ queryKey: ['saved-routes'] });
+    },
+    onError: (err) => notify('Could not save', (err as Error).message),
+  });
 
   async function onFindRoutes() {
     setLoading(true);
     setExpanded(null);
+    setSavedIdx(new Set());
     try {
       if (isMapboxConfigured) {
         const [o] = await geocode(origin);
@@ -47,9 +73,10 @@ export default function Plan() {
           notify('Not found', 'Could not find one of those places. Try again.');
           return;
         }
+        setEndpoints({ o, d });
         setRoutes(await planRoutes(o, d, vehicle));
       } else {
-        // Demo mode — synthetic routes so the ranking + elevation UI is usable.
+        setEndpoints(null);
         setRoutes(demoPlan(vehicle));
       }
     } catch (err) {
@@ -58,6 +85,8 @@ export default function Plan() {
       setLoading(false);
     }
   }
+
+  const canSave = !!session?.user && !!endpoints;
 
   return (
     <Screen>
@@ -109,6 +138,15 @@ export default function Plan() {
               <>
                 <RouteMap coordinates={route.geometry.coordinates} />
                 <ElevationGraph samples={route.profile} />
+                {canSave && (
+                  <Button
+                    label={savedIdx.has(i) ? 'Saved ✓' : 'Save route'}
+                    variant="secondary"
+                    disabled={savedIdx.has(i) || saveMutation.isPending}
+                    loading={saveMutation.isPending}
+                    onPress={() => saveMutation.mutate(route)}
+                  />
+                )}
               </>
             )}
           </View>
