@@ -60,6 +60,7 @@ export type Database = {
           origin_label: string
           origin_lat: number
           origin_lng: number
+          profile: Json | null
           user_id: string
           vehicle: string
         }
@@ -78,6 +79,7 @@ export type Database = {
           origin_label: string
           origin_lat: number
           origin_lng: number
+          profile?: Json | null
           user_id: string
           vehicle: string
         }
@@ -96,6 +98,7 @@ export type Database = {
           origin_label?: string
           origin_lat?: number
           origin_lng?: number
+          profile?: Json | null
           user_id?: string
           vehicle?: string
         }

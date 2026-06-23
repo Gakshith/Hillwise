@@ -26,8 +26,8 @@ function RootNavigator() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
-          name="detail/[id]"
-          options={{ headerShown: true, title: 'Detail', presentation: 'card' }}
+          name="route/[id]"
+          options={{ headerShown: true, title: 'Route', presentation: 'card' }}
         />
       </Stack.Protected>
 

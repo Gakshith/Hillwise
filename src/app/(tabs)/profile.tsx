@@ -1,7 +1,8 @@
 // Profile tab: the signed-in user, their saved routes, and sign-out.
 
 import { useQuery } from '@tanstack/react-query';
-import { StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -51,17 +52,22 @@ export default function Profile() {
         {routes?.map((row) => {
           const s = savedRouteSummary(row);
           return (
-            <View
-              key={row.id}
-              style={[styles.routeCard, { backgroundColor: colors.backgroundElement }]}>
-              <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
-              <View style={styles.routeMeta}>
-                <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
-                  <Text style={styles.pillText}>{s.bucket}</Text>
+            <Link key={row.id} href={{ pathname: '/route/[id]', params: { id: row.id } }} asChild>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.routeCard,
+                  { backgroundColor: colors.backgroundElement },
+                  pressed && { opacity: 0.7 },
+                ]}>
+                <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
+                <View style={styles.routeMeta}>
+                  <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
+                    <Text style={styles.pillText}>{s.bucket}</Text>
+                  </View>
+                  <Text style={{ color: colors.textSecondary }}>{s.stat}</Text>
                 </View>
-                <Text style={{ color: colors.textSecondary }}>{s.stat}</Text>
-              </View>
-            </View>
+              </Pressable>
+            </Link>
           );
         })}
       </View>

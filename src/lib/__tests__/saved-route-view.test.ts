@@ -16,6 +16,7 @@ const row: SavedRoute = {
   effort_score: 30,
   effort_bucket: 'Moderate',
   geometry: { coordinates: [], distanceM: 4506, durationS: 1000 },
+  profile: null,
   created_at: '2026-06-23T00:00:00Z',
 };
 

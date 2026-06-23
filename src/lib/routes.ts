@@ -28,9 +28,20 @@ export async function saveRoute(userId: string, input: SaveRouteInput) {
     effort_score: route.effort.score,
     effort_bucket: route.effort.bucket,
     geometry: route.geometry,
+    profile: route.profile,
   };
   const { error } = await supabase.from('saved_routes').insert(row);
   if (error) throw new Error(error.message);
+}
+
+export async function getSavedRoute(id: string): Promise<SavedRoute | null> {
+  const { data, error } = await supabase
+    .from('saved_routes')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as SavedRoute) ?? null;
 }
 
 export async function listSavedRoutes(userId: string): Promise<SavedRoute[]> {
