@@ -1,0 +1,43 @@
+import type { GeocodeResult } from '@/lib/mapbox';
+import { supabase } from '@/lib/supabase';
+import type { PlannedRoute, Vehicle } from '@/lib/types';
+
+export type SaveRouteInput = {
+  origin: GeocodeResult;
+  dest: GeocodeResult;
+  vehicle: Vehicle;
+  route: PlannedRoute;
+};
+
+export async function saveRoute(userId: string, input: SaveRouteInput) {
+  const { origin, dest, vehicle, route } = input;
+  const { stats } = route.effort;
+  const row = {
+    user_id: userId,
+    origin_label: origin.label,
+    origin_lng: origin.lng,
+    origin_lat: origin.lat,
+    dest_label: dest.label,
+    dest_lng: dest.lng,
+    dest_lat: dest.lat,
+    vehicle,
+    distance_m: stats.distanceM,
+    ascent_m: stats.ascentM,
+    descent_m: stats.descentM,
+    effort_score: route.effort.score,
+    effort_bucket: route.effort.bucket,
+    geometry: route.geometry,
+  };
+  const { error } = await supabase.from('saved_routes').insert(row);
+  if (error) throw new Error(error.message);
+}
+
+export async function listSavedRoutes(userId: string) {
+  const { data, error } = await supabase
+    .from('saved_routes')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
