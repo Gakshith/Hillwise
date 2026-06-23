@@ -23,4 +23,17 @@ describe('getElevationProfile', () => {
       expect(profile[i].distanceM).toBeGreaterThan(profile[i - 1].distanceM);
     }
   });
+
+  it('caps the number of samples for long routes', async () => {
+    const long: LngLat[] = Array.from({ length: 60 }, (_, i) => ({
+      lng: -122 + i * 0.01,
+      lat: 37 + i * 0.01,
+    }));
+    const profile = await getElevationProfile(long, {
+      spacingM: 50,
+      maxPoints: 10,
+      readElevations: (pts) => Promise.resolve(pts.map(() => 100)),
+    });
+    expect(profile.length).toBeLessThanOrEqual(11); // maxPoints (+ endpoint)
+  });
 });

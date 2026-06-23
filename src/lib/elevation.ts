@@ -46,8 +46,20 @@ type ReadElevations = (points: LngLat[]) => Promise<number[]>;
 
 export type ElevationOptions = {
   spacingM?: number;
+  /** Upper bound on sampled points, so long routes don't trigger hundreds of tile fetches. */
+  maxPoints?: number;
   readElevations?: ReadElevations;
 };
+
+/** Downsample a point list to at most `max`, always keeping the last point. */
+function capPoints(points: LngLat[], max: number): LngLat[] {
+  if (points.length <= max) return points;
+  const step = Math.ceil(points.length / max);
+  const out = points.filter((_, i) => i % step === 0);
+  const last = points[points.length - 1];
+  if (out[out.length - 1] !== last) out.push(last);
+  return out;
+}
 
 function cumulativeDistances(points: LngLat[]): number[] {
   const dists = [0];
@@ -63,8 +75,9 @@ export async function getElevationProfile(
   opts: ElevationOptions = {},
 ): Promise<ElevationSample[]> {
   const spacingM = opts.spacingM ?? 100;
+  const maxPoints = opts.maxPoints ?? 120;
   const readElevations = opts.readElevations ?? readElevationsFromMapbox;
-  const points = sampleCoordinates(coords, spacingM);
+  const points = capPoints(sampleCoordinates(coords, spacingM), maxPoints);
   const elevations = await readElevations(points);
   const dists = cumulativeDistances(points);
   return points.map((_, i) => ({

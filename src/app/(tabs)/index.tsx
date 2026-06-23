@@ -43,6 +43,7 @@ export default function Plan() {
   const [expanded, setExpanded] = useState<number | null>(null);
   const [savedIdx, setSavedIdx] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   const saveMutation = useMutation({
     mutationFn: (route: PlannedRoute) => {
@@ -65,6 +66,8 @@ export default function Plan() {
     setLoading(true);
     setExpanded(null);
     setSavedIdx(new Set());
+    setSearched(true);
+    setRoutes([]);
     try {
       if (isMapboxConfigured) {
         const [o] = await geocode(origin);
@@ -120,9 +123,21 @@ export default function Plan() {
 
       <Button label="Find routes" onPress={onFindRoutes} loading={loading} />
 
+      {routes.length > 0 && endpoints && (
+        <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
+          {endpoints.o.label} → {endpoints.d.label}
+        </Text>
+      )}
+
       {routes.length > 0 && (
         <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
           {routes.length} routes · easiest first
+        </Text>
+      )}
+
+      {searched && !loading && routes.length === 0 && (
+        <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
+          No routes found. Try different places.
         </Text>
       )}
 
