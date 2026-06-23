@@ -1,7 +1,8 @@
 // Sign-up screen. Depending on the Supabase project's email-confirmation setting,
 // a confirmation email may be required before the session becomes active.
 
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -25,6 +26,7 @@ export default function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
   async function handleSignUp() {
     if (!email || !password) {
@@ -32,7 +34,13 @@ export default function SignUp() {
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    // The confirmation email links back to the app (deep link on native, site on web).
+    const emailRedirectTo = Linking.createURL('/');
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo },
+    });
     setLoading(false);
 
     if (error) {
@@ -40,10 +48,27 @@ export default function SignUp() {
       return;
     }
     if (!data.session) {
-      notify('Check your email', 'Confirm your address to finish signing up.');
-      router.replace('/(auth)/sign-in');
+      // Email confirmation required — show an in-app confirmation state.
+      setSent(true);
     }
     // If a session is returned, the auth listener routes into the app automatically.
+  }
+
+  if (sent) {
+    return (
+      <Screen scroll={false} center>
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: colors.text }]}>Check your email</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            We sent a confirmation link to {email}. Open it to finish signing up — it
+            brings you right back here.
+          </Text>
+        </View>
+        <Link href="/(auth)/sign-in" style={{ color: '#208AEF', fontWeight: '600' }}>
+          Back to sign in
+        </Link>
+      </Screen>
+    );
   }
 
   return (

@@ -2,9 +2,22 @@
 // single source of truth the root layout uses to gate protected routes.
 
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
+
+// Native only: when the app opens from an email-confirmation / magic link, exchange
+// the `code` for a session. (On web, supabase's detectSessionInUrl handles this.)
+async function completeAuthFromUrl(url: string) {
+  if (Platform.OS === 'web') return;
+  const { queryParams } = Linking.parse(url);
+  const code = queryParams?.code;
+  if (typeof code === 'string') {
+    await supabase.auth.exchangeCodeForSession(code);
+  }
+}
 
 type AuthContextValue = {
   session: Session | null;
@@ -32,9 +45,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(next);
     });
 
+    // Complete auth from a deep link (native email confirmation).
+    const linkSub = Linking.addEventListener('url', ({ url }) => {
+      void completeAuthFromUrl(url);
+    });
+    Linking.getInitialURL().then((url) => {
+      if (url) void completeAuthFromUrl(url);
+    });
+
     return () => {
       mounted = false;
       sub.subscription.unsubscribe();
+      linkSub.remove();
     };
   }, []);
 
