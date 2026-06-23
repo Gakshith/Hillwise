@@ -14,8 +14,16 @@ A cross-platform consumer app built from **one codebase** for **iOS, Android, an
 
 ```bash
 npm install
-cp .env.example .env   # then fill in your Supabase URL + anon key
+cp .env.example .env   # then fill in your Supabase + Mapbox keys
 ```
+
+Required env vars (all `EXPO_PUBLIC_`, safe to ship in the client bundle):
+
+| Var | Where | Purpose |
+|-----|-------|---------|
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase → Settings → API | Backend URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API | Public anon/publishable key |
+| `EXPO_PUBLIC_MAPBOX_TOKEN` | Mapbox → Account → Tokens | Maps, geocoding, directions, terrain elevation |
 
 > Requires **Node 20.19+ / 22 / 24 LTS** (React Native 0.85 engine requirement).
 
@@ -41,9 +49,27 @@ src/
     (tabs)/            # home (list), profile
     detail/[id].tsx    # dynamic detail route
   components/ui/        # Screen, Button, TextField primitives
-  lib/                  # supabase client, auth context, placeholder data
+  lib/                  # supabase + auth + routing core:
+                        #   mapbox.ts (geocoding/directions), elevation.ts
+                        #   (terrain-rgb profile), effort.ts (per-vehicle
+                        #   scoring), planner.ts (ranked routes), routes.ts
+                        #   (saved routes), units.ts, types.ts
   constants/, hooks/    # theme + color-scheme helpers
 ```
+
+## Routing core
+
+The hill-aware routing engine lives in `src/lib/` and is fully unit-tested with mocks —
+no Mapbox token or live Supabase needed to build or test it:
+
+```bash
+npm test            # jest unit suite
+```
+
+`planRoutes(origin, dest, vehicle)` returns 2–3 routes ranked easiest-first, each with an
+elevation profile and a per-vehicle effort score (Easy/Moderate/Hard). It needs
+`EXPO_PUBLIC_MAPBOX_TOKEN` at runtime. Native map rendering (Plan 2) uses `@rnmapbox/maps`,
+which requires an **EAS dev build** — it does not run in Expo Go.
 
 ## Build & publish
 

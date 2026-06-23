@@ -7,6 +7,8 @@ they define the baseline schema, ready to push once a Supabase project exists.
 
 - `migrations/0001_init_profiles.sql` — `profiles` table (1:1 with `auth.users`),
   RLS policies, `updated_at` trigger, and an auto-create-profile-on-signup trigger.
+- `migrations/0002_routes.sql` — `saved_routes` table (owner-only RLS) plus
+  `profiles.default_vehicle`.
 
 ## Applying them
 

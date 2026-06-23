@@ -101,8 +101,7 @@ async function readElevationsFromMapbox(points: LngLat[]): Promise<number[]> {
       `https://api.mapbox.com/v4/mapbox.terrain-rgb/${ZOOM}/${tx}/${ty}@2x.pngraw` +
       `?access_token=${MAPBOX_TOKEN}`;
     const res = await fetch(url);
-    const buf = new Uint8Array(await res.arrayBuffer());
-    const img = UPNG.decode(buf);
+    const img = UPNG.decode(await res.arrayBuffer());
     const rgba = new Uint8Array(UPNG.toRGBA8(img)[0]);
     cache.set(key, rgba);
     return rgba;
