@@ -1,0 +1,43 @@
+// Tab navigator. Uses the standard JS Tabs (react-navigation under the hood) for
+// consistent behaviour on iOS, Android, and web.
+
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+
+import { useTheme } from '@/hooks/use-theme';
+
+const ACCENT = '#208AEF';
+
+export default function TabsLayout() {
+  const colors = useTheme();
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: ACCENT,
+        tabBarInactiveTintColor: colors.textSecondary,
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
+        tabBarStyle: { backgroundColor: colors.background },
+      }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={size} color={color} />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}

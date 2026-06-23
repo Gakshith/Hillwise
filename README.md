@@ -1,0 +1,70 @@
+# Hillwise
+
+A cross-platform consumer app built from **one codebase** for **iOS, Android, and Web**.
+
+- **Framework:** [Expo](https://expo.dev) (React Native + react-native-web) + Expo Router
+- **Backend:** [Supabase](https://supabase.com) (auth, Postgres, storage, realtime)
+- **Builds & store submission:** [EAS](https://docs.expo.dev/eas/)
+
+> The app currently ships a **placeholder MVP shell** (auth → tabs → detail) that
+> exercises the full navigation, theming, and build pipeline on all three platforms.
+> Real features are added on top once the product is defined.
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env   # then fill in your Supabase URL + anon key
+```
+
+> Requires **Node 20.19+ / 22 / 24 LTS** (React Native 0.85 engine requirement).
+
+## Run
+
+```bash
+npm run web       # http://localhost:8081 in the browser
+npm run ios       # iOS simulator (macOS)
+npm run android   # Android emulator
+npm start         # dev server; choose a target
+```
+
+Without Supabase keys the app boots in "placeholder mode": the UI renders but
+sign-in/sign-up are disabled (a banner explains this).
+
+## Project structure
+
+```
+src/
+  app/                 # Expo Router routes (file-based, shared across platforms)
+    _layout.tsx        # providers + auth-gated navigation (Stack.Protected)
+    (auth)/            # sign-in, sign-up
+    (tabs)/            # home (list), profile
+    detail/[id].tsx    # dynamic detail route
+  components/ui/        # Screen, Button, TextField primitives
+  lib/                  # supabase client, auth context, placeholder data
+  constants/, hooks/    # theme + color-scheme helpers
+```
+
+## Build & publish
+
+| Target  | Command |
+|---------|---------|
+| Web (static) | `npm run export:web` → deploy `dist/` to Vercel/Netlify/Cloudflare Pages |
+| iOS    | `eas build --platform ios --profile production` then `eas submit -p ios` |
+| Android | `eas build --platform android --profile production` then `eas submit -p android` |
+
+EAS profiles are defined in `eas.json`. Store submission requires an Apple
+Developer account ($99/yr) and a Google Play Developer account ($25 one-time).
+
+## Quality
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # expo lint
+```
+
+## Superpowers Workflow
+
+- Specs: `docs/superpowers/specs/`
+- Plans: `docs/superpowers/plans/`
+- Worktrees: `.worktrees/`

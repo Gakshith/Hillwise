@@ -1,0 +1,58 @@
+// Root layout: global providers + auth-gated navigation.
+//
+// `Stack.Protected` (Expo Router) declaratively gates route groups on the auth
+// session, so unauthenticated users only ever reach the (auth) group and
+// authenticated users reach the app. Works identically on iOS, Android, and web.
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AuthProvider, useAuth } from '@/lib/auth';
+
+const queryClient = new QueryClient();
+
+function RootNavigator() {
+  const { session, initializing } = useAuth();
+
+  // Avoid a flash of the auth screen before the stored session loads.
+  if (initializing) return null;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="detail/[id]"
+          options={{ headerShown: true, title: 'Detail', presentation: 'card' }}
+        />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const colorScheme = useColorScheme();
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+              <RootNavigator />
+              <StatusBar style="auto" />
+            </ThemeProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
