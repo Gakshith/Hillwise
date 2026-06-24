@@ -9,9 +9,9 @@ import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { ElevationGraph } from '@/components/elevation-graph';
 import { RouteCard } from '@/components/route-card';
 import { RouteMap } from '@/components/route-map';
+import { PlaceField } from '@/components/place-field';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
-import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -37,6 +37,8 @@ export default function Plan() {
 
   const [origin, setOrigin] = useState('');
   const [dest, setDest] = useState('');
+  const [originSel, setOriginSel] = useState<GeocodeResult | null>(null);
+  const [destSel, setDestSel] = useState<GeocodeResult | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle>('bike');
   const [routes, setRoutes] = useState<PlannedRoute[]>([]);
   const [endpoints, setEndpoints] = useState<{ o: GeocodeResult; d: GeocodeResult } | null>(null);
@@ -70,8 +72,9 @@ export default function Plan() {
     setRoutes([]);
     try {
       if (isMapboxConfigured) {
-        const [o] = await geocode(origin);
-        const [d] = await geocode(dest);
+        // Prefer an explicitly chosen suggestion; otherwise geocode the typed text.
+        const o = originSel ?? (await geocode(origin))[0];
+        const d = destSel ?? (await geocode(dest))[0];
         if (!o || !d) {
           notify('Not found', 'Could not find one of those places. Try again.');
           return;
@@ -104,19 +107,27 @@ export default function Plan() {
         </Text>
       )}
 
-      <TextField
+      <PlaceField
         label="From"
         value={origin}
-        onChangeText={setOrigin}
+        onChangeText={(t) => {
+          setOrigin(t);
+          setOriginSel(null);
+        }}
+        onSelect={setOriginSel}
+        search={geocode}
         placeholder="Start address or place"
-        autoCapitalize="none"
       />
-      <TextField
+      <PlaceField
         label="To"
         value={dest}
-        onChangeText={setDest}
+        onChangeText={(t) => {
+          setDest(t);
+          setDestSel(null);
+        }}
+        onSelect={setDestSel}
+        search={geocode}
         placeholder="Destination"
-        autoCapitalize="none"
       />
 
       <VehiclePicker value={vehicle} onChange={setVehicle} />
