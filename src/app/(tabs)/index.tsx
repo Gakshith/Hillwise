@@ -3,7 +3,7 @@
 // a route. Falls back to demo routes when no Mapbox token is configured.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ElevationGraph } from '@/components/elevation-graph';
@@ -17,10 +17,11 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { demoPlan } from '@/lib/demo';
+import { getCurrentLocation } from '@/lib/location';
 import { geocode, isMapboxConfigured, type GeocodeResult } from '@/lib/mapbox';
 import { planRoutes } from '@/lib/planner';
 import { saveRoute } from '@/lib/routes';
-import type { PlannedRoute, Vehicle } from '@/lib/types';
+import type { LngLat, PlannedRoute, Vehicle } from '@/lib/types';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
@@ -46,6 +47,17 @@ export default function Plan() {
   const [savedIdx, setSavedIdx] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [userLoc, setUserLoc] = useState<LngLat | null>(null);
+
+  // Ask for the rider's location once so suggestions are biased to nearby places.
+  useEffect(() => {
+    getCurrentLocation().then(setUserLoc);
+  }, []);
+
+  const searchPlaces = useCallback(
+    (q: string) => geocode(q, { proximity: userLoc ?? undefined }),
+    [userLoc],
+  );
 
   const saveMutation = useMutation({
     mutationFn: (route: PlannedRoute) => {
@@ -72,9 +84,10 @@ export default function Plan() {
     setRoutes([]);
     try {
       if (isMapboxConfigured) {
-        // Prefer an explicitly chosen suggestion; otherwise geocode the typed text.
-        const o = originSel ?? (await geocode(origin))[0];
-        const d = destSel ?? (await geocode(dest))[0];
+        // Prefer an explicitly chosen suggestion; otherwise geocode the typed text
+        // (location-biased, same as the suggestions).
+        const o = originSel ?? (await searchPlaces(origin))[0];
+        const d = destSel ?? (await searchPlaces(dest))[0];
         if (!o || !d) {
           notify('Not found', 'Could not find one of those places. Try again.');
           return;
@@ -115,7 +128,7 @@ export default function Plan() {
           setOriginSel(null);
         }}
         onSelect={setOriginSel}
-        search={geocode}
+        search={searchPlaces}
         placeholder="Start address or place"
       />
       <PlaceField
@@ -126,7 +139,7 @@ export default function Plan() {
           setDestSel(null);
         }}
         onSelect={setDestSel}
-        search={geocode}
+        search={searchPlaces}
         placeholder="Destination"
       />
 

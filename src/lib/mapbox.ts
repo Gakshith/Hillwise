@@ -10,14 +10,18 @@ export type GeocodeResult = { label: string } & LngLat;
 
 export async function geocode(
   query: string,
-  opts: { fetchFn?: FetchFn } = {},
+  opts: { fetchFn?: FetchFn; proximity?: LngLat } = {},
 ): Promise<GeocodeResult[]> {
   const q = query.trim();
   if (!q) return [];
   const fetchFn = opts.fetchFn ?? fetch;
+  // Bias results toward the user's location so nearby places rank first.
+  const prox = opts.proximity
+    ? `&proximity=${opts.proximity.lng},${opts.proximity.lat}`
+    : '';
   const url =
     `${BASE}/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json` +
-    `?limit=5&access_token=${MAPBOX_TOKEN}`;
+    `?limit=5${prox}&access_token=${MAPBOX_TOKEN}`;
   const res = await fetchFn(url);
   if (!res.ok) throw new Error(`Geocoding failed: ${res.status}`);
   const data = (await res.json()) as {

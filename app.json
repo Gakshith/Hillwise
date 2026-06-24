@@ -37,6 +37,12 @@
             "imageWidth": 76
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HillWise uses your location to suggest nearby places and show your position while riding."
+        }
       ]
     ],
     "experiments": {

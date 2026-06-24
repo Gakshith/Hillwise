@@ -24,4 +24,14 @@ describe('geocode', () => {
     expect(await geocode('  ', { fetchFn: fakeFetch as any })).toEqual([]);
     expect(fakeFetch).not.toHaveBeenCalled();
   });
+
+  it('biases results to a proximity point when provided', async () => {
+    const fakeFetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ features: [] }) });
+    await geocode('twin', {
+      fetchFn: fakeFetch as any,
+      proximity: { lng: -122.42, lat: 37.77 },
+    });
+    const url = (fakeFetch as jest.Mock).mock.calls[0][0] as string;
+    expect(url).toContain('proximity=-122.42,37.77');
+  });
 });
