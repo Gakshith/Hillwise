@@ -6,7 +6,6 @@ import { Tabs } from 'expo-router';
 
 import { useTheme } from '@/hooks/use-theme';
 
-const ACCENT = '#208AEF';
 
 export default function TabsLayout() {
   const colors = useTheme();
@@ -14,7 +13,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: ACCENT,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,

@@ -64,7 +64,7 @@ export default function SignUp() {
             brings you right back here.
           </Text>
         </View>
-        <Link href="/(auth)/sign-in" style={{ color: '#208AEF', fontWeight: '600' }}>
+        <Link href="/(auth)/sign-in" style={{ color: colors.accent, fontWeight: '600' }}>
           Back to sign in
         </Link>
       </Screen>
@@ -108,7 +108,7 @@ export default function SignUp() {
 
       <View style={styles.footer}>
         <Text style={{ color: colors.textSecondary }}>Already have an account? </Text>
-        <Link href="/(auth)/sign-in" style={{ color: '#208AEF', fontWeight: '600' }}>
+        <Link href="/(auth)/sign-in" style={{ color: colors.accent, fontWeight: '600' }}>
           Sign in
         </Link>
       </View>

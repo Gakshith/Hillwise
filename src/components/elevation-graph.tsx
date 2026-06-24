@@ -9,7 +9,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { buildElevationPath } from '@/lib/elevation-graph';
 import type { ElevationSample } from '@/lib/types';
 
-const ACCENT = '#208AEF';
 const VIEW_BOX_WIDTH = 300;
 
 type ElevationGraphProps = {
@@ -40,8 +39,8 @@ export function ElevationGraph({ samples, height = 160 }: ElevationGraphProps) {
     <View
       style={[styles.container, { backgroundColor: theme.backgroundElement }]}>
       <Svg width="100%" viewBox={`0 0 ${VIEW_BOX_WIDTH} ${height}`}>
-        <Path d={area} fill={ACCENT} fillOpacity={0.15} />
-        <Path d={line} stroke={ACCENT} strokeWidth={2} fill="none" />
+        <Path d={area} fill={theme.accent} fillOpacity={0.15} />
+        <Path d={line} stroke={theme.accent} strokeWidth={2} fill="none" />
       </Svg>
     </View>
   );

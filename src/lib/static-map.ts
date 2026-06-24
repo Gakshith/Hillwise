@@ -28,7 +28,7 @@ export function staticMapUrl(coords: LngLat[], opts: StaticMapOptions): string {
   const width = opts.width ?? 640;
   const height = opts.height ?? 360;
   const style = opts.style ?? 'mapbox/outdoors-v12';
-  const stroke = opts.stroke ?? '208AEF';
+  const stroke = opts.stroke ?? 'EA580C';
 
   const geojson = {
     type: 'Feature',

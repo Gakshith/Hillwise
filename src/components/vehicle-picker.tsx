@@ -8,7 +8,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { VEHICLE_OPTIONS } from '@/lib/vehicles';
 import type { Vehicle } from '@/lib/types';
 
-const ACCENT = '#208AEF';
 
 type VehiclePickerProps = {
   value: Vehicle;
@@ -34,7 +33,7 @@ export function VehiclePicker({ value, onChange }: VehiclePickerProps) {
               styles.chip,
               {
                 backgroundColor: selected
-                  ? ACCENT
+                  ? theme.accent
                   : theme.backgroundElement,
               },
             ]}>

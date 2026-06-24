@@ -21,7 +21,6 @@ type ButtonProps = {
   style?: ViewStyle;
 };
 
-const ACCENT = '#208AEF';
 
 export function Button({
   label,
@@ -43,14 +42,14 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         isPrimary
-          ? { backgroundColor: ACCENT }
+          ? { backgroundColor: colors.accent }
           : { backgroundColor: 'transparent' },
         pressed && { opacity: 0.7 },
         isDisabled && { opacity: 0.5 },
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={isPrimary ? '#fff' : ACCENT} />
+        <ActivityIndicator color={isPrimary ? '#fff' : colors.accent} />
       ) : (
         <Text
           style={[

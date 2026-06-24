@@ -7,20 +7,28 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// Outdoorsy / energetic palette: warm orange brand accent on softened,
+// slightly-warm neutrals (not pure black/white) for a premium adventure feel.
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#10140F',
+    background: '#F6F7F3', // warm off-white
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E9ECE3',
+    textSecondary: '#5C6258',
+    accent: '#EA580C', // energetic orange
+    accentText: '#FFFFFF',
+    border: '#E4E7DE',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F4F6F1',
+    background: '#0E1310', // deep near-black, faint warmth
+    backgroundElement: '#19201B',
+    backgroundSelected: '#26302A',
+    textSecondary: '#9BA298',
+    accent: '#F97316', // brighter orange for dark surfaces
+    accentText: '#FFFFFF',
+    border: 'rgba(255,255,255,0.08)',
   },
 } as const;
 

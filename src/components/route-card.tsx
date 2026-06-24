@@ -14,7 +14,6 @@ type RouteCardProps = {
   onPress?: () => void;
 };
 
-const ACCENT = '#208AEF';
 
 export function RouteCard({ route, rank, onPress }: RouteCardProps) {
   const colors = useTheme();
@@ -29,7 +28,7 @@ export function RouteCard({ route, rank, onPress }: RouteCardProps) {
         { backgroundColor: colors.backgroundElement },
         pressed && { opacity: 0.7 },
       ]}>
-      <Text style={[styles.rank, { color: ACCENT }]}>#{rank}</Text>
+      <Text style={[styles.rank, { color: colors.accent }]}>#{rank}</Text>
       <Text style={[styles.stat, { color: colors.text }]}>{stat}</Text>
       <View style={styles.row}>
         <View style={[styles.pill, { backgroundColor: bucketColor(bucket) }]}>
