@@ -3,6 +3,7 @@
 // a route. Falls back to demo routes when no Mapbox token is configured.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +17,7 @@ import { VehiclePicker } from '@/components/vehicle-picker';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { setActiveRoute } from '@/lib/active-route';
 import { demoPlan } from '@/lib/demo';
 import { getCurrentLocation } from '@/lib/location';
 import { geocode, isMapboxConfigured, type GeocodeResult } from '@/lib/mapbox';
@@ -177,6 +179,13 @@ export default function Plan() {
               <>
                 <RouteMap coordinates={route.geometry.coordinates} />
                 <ElevationGraph samples={route.profile} />
+                <Button
+                  label="Start"
+                  onPress={() => {
+                    setActiveRoute(route);
+                    router.push('/navigate');
+                  }}
+                />
                 {canSave && (
                   <Button
                     label={savedIdx.has(i) ? 'Saved ✓' : 'Save route'}

@@ -2,18 +2,20 @@
 // and effort stats from the persisted geometry + profile.
 
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ElevationGraph } from '@/components/elevation-graph';
 import { RouteMap } from '@/components/route-map';
+import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { setActiveRoute } from '@/lib/active-route';
 import { bucketColor } from '@/lib/route-summary';
 import { getSavedRoute } from '@/lib/routes';
 import { savedRouteSummary } from '@/lib/saved-route-view';
-import type { ElevationSample, RouteGeometry } from '@/lib/types';
+import type { EffortBucket, ElevationSample, RouteGeometry } from '@/lib/types';
 
 export default function RouteDetail() {
   const colors = useTheme();
@@ -59,6 +61,28 @@ export default function RouteDetail() {
 
       <RouteMap coordinates={geometry?.coordinates ?? []} />
       {profile.length > 0 && <ElevationGraph samples={profile} />}
+
+      <Button
+        label="Start"
+        onPress={() => {
+          setActiveRoute({
+            geometry,
+            profile,
+            effort: {
+              score: row.effort_score,
+              bucket: row.effort_bucket as EffortBucket,
+              stats: {
+                distanceM: row.distance_m,
+                ascentM: row.ascent_m,
+                descentM: row.descent_m,
+                maxGrade: 0,
+                avgGrade: 0,
+              },
+            },
+          });
+          router.push('/navigate');
+        }}
+      />
     </Screen>
   );
 }

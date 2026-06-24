@@ -33,6 +33,7 @@ function RootNavigator() {
           name="route/[id]"
           options={{ headerShown: true, title: 'Route', presentation: 'card' }}
         />
+        <Stack.Screen name="navigate" options={{ headerShown: false }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!session}>
