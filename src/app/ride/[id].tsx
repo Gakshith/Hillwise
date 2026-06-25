@@ -10,13 +10,39 @@ import { JoinButton } from '@/components/join-button';
 import { MemberAvatars } from '@/components/member-avatars';
 import { RouteLegend } from '@/components/route-legend';
 import { RouteMap } from '@/components/route-map';
+import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { deriveRideState, formatStartAt, spotsLeft } from '@/lib/ride-state';
-import { getRide, getRideMembers, joinRide, leaveRide, myMembership } from '@/lib/rides';
-import type { MemberStatus } from '@/lib/ride-types';
+import {
+  approveMember,
+  cancelRide,
+  declineMember,
+  getRide,
+  getRideMembers,
+  joinRide,
+  leaveRide,
+  myMembership,
+  removeMember,
+} from '@/lib/rides';
+import type { MemberStatus, RideMember } from '@/lib/ride-types';
+
+function memberName(member: RideMember): string {
+  return member.profile?.fullName || member.profile?.username || 'A rider';
+}
+
+function confirm(title: string, message: string, onConfirm: () => void) {
+  if (Platform.OS === 'web') {
+    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Confirm', style: 'destructive', onPress: onConfirm },
+  ]);
+}
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
@@ -69,6 +95,40 @@ export default function RideDetail() {
     onError: (err) => notify('Could not leave', (err as Error).message),
   });
 
+  const approveMutation = useMutation({
+    mutationFn: (userId: string) => approveMember(id, userId),
+    onSuccess: invalidateAll,
+    onError: (err) => notify('Could not approve', (err as Error).message),
+  });
+
+  const declineMutation = useMutation({
+    mutationFn: (userId: string) => declineMember(id, userId),
+    onSuccess: invalidateAll,
+    onError: (err) => notify('Could not decline', (err as Error).message),
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (userId: string) => removeMember(id, userId),
+    onSuccess: invalidateAll,
+    onError: (err) => notify('Could not remove', (err as Error).message),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelRide(id),
+    onSuccess: invalidateAll,
+    onError: (err) => notify('Could not cancel ride', (err as Error).message),
+  });
+
+  function handleCancelRide() {
+    confirm('Cancel ride', 'Are you sure you want to cancel this ride? This cannot be undone.', () =>
+      cancelMutation.mutate()
+    );
+  }
+
+  function handleRemoveMember(userId: string, name: string) {
+    confirm('Remove rider', `Remove ${name} from this ride?`, () => removeMutation.mutate(userId));
+  }
+
   function handleJoin() {
     if (!session) {
       notify('Sign in required', 'Sign in to join this ride.');
@@ -104,6 +164,9 @@ export default function RideDetail() {
   const host = members?.find((m) => m.role === 'host');
   const hostName = host?.profile?.fullName || host?.profile?.username || 'a rider';
   const isHost = !!session && ride.hostId === session.user.id;
+  const pendingMembers = members?.filter((m) => m.status === 'pending') ?? [];
+  const activeMembers =
+    members?.filter((m) => m.role !== 'host' && (m.status === 'going' || m.status === 'waitlisted')) ?? [];
 
   return (
     <Screen>
@@ -145,6 +208,64 @@ export default function RideDetail() {
           />
         )
       )}
+
+      {isHost && (
+        <View style={styles.hostSection}>
+          {pendingMembers.length > 0 && (
+            <View style={styles.hostBlock}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Requests</Text>
+              {pendingMembers.map((member) => (
+                <View key={member.id} style={styles.memberRow}>
+                  <Text style={[styles.meta, { color: colors.text }]}>{memberName(member)}</Text>
+                  <View style={styles.memberActions}>
+                    <Button
+                      label="Approve"
+                      onPress={() => approveMutation.mutate(member.userId)}
+                      loading={approveMutation.isPending}
+                      style={styles.actionButton}
+                    />
+                    <Button
+                      label="Decline"
+                      variant="secondary"
+                      onPress={() => declineMutation.mutate(member.userId)}
+                      loading={declineMutation.isPending}
+                      style={styles.actionButton}
+                    />
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {activeMembers.length > 0 && (
+            <View style={styles.hostBlock}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Members</Text>
+              {activeMembers.map((member) => (
+                <View key={member.id} style={styles.memberRow}>
+                  <Text style={[styles.meta, { color: colors.text }]}>{memberName(member)}</Text>
+                  <Button
+                    label="Remove"
+                    variant="secondary"
+                    onPress={() => handleRemoveMember(member.userId, memberName(member))}
+                    loading={removeMutation.isPending}
+                    style={styles.actionButton}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+
+          {state !== 'cancelled' && state !== 'completed' && (
+            <Button
+              label="Cancel ride"
+              variant="secondary"
+              onPress={handleCancelRide}
+              loading={cancelMutation.isPending}
+              style={styles.cancelButton}
+            />
+          )}
+        </View>
+      )}
     </Screen>
   );
 }
@@ -153,4 +274,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: '700' },
   meta: { fontSize: 14 },
   banner: { fontSize: 14, fontStyle: 'italic', marginVertical: Spacing.two },
+  hostSection: { marginTop: Spacing.four },
+  hostBlock: { marginBottom: Spacing.four },
+  sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: Spacing.two },
+  memberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.two,
+  },
+  memberActions: { flexDirection: 'row', gap: Spacing.two },
+  actionButton: { height: 36, paddingHorizontal: Spacing.two },
+  cancelButton: { marginTop: Spacing.two },
 });
