@@ -101,3 +101,42 @@ export async function myMembership(rideId: string, userId: string): Promise<stri
   if (error) throw error;
   return data ? (data.status as string) : null;
 }
+
+// ---- Slice 1b: host controls + my rides --------------------------------------
+
+export async function approveMember(rideId: string, userId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('approve_member', { p_ride_id: rideId, p_user_id: userId });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function declineMember(rideId: string, userId: string): Promise<void> {
+  const { error } = await supabase.rpc('decline_member', { p_ride_id: rideId, p_user_id: userId });
+  if (error) throw error;
+}
+
+export async function removeMember(rideId: string, userId: string): Promise<void> {
+  const { error } = await supabase.rpc('remove_member', { p_ride_id: rideId, p_user_id: userId });
+  if (error) throw error;
+}
+
+export async function cancelRide(rideId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_ride', { p_ride_id: rideId });
+  if (error) throw error;
+}
+
+/** Rides the user is involved in (hosting or joined). The host is a 'going' member,
+ *  so an active membership row covers hosted rides too. */
+export async function listMyRides(userId: string): Promise<Ride[]> {
+  const { data: rows, error: e1 } = await supabase
+    .from('ride_members').select('ride_id')
+    .eq('user_id', userId)
+    .in('status', ['going', 'pending', 'waitlisted']);
+  if (e1) throw e1;
+  const ids = (rows ?? []).map((r) => r.ride_id as string);
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from('rides').select('*').in('id', ids).order('start_at', { ascending: true });
+  if (error) throw error;
+  return (data as RideRow[]).map(toRide);
+}
