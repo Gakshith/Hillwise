@@ -1,4 +1,5 @@
 import { capCoordinates, staticMapUrl } from '@/lib/static-map';
+import { GREEN, RED } from '@/lib/route-gradient';
 import type { LngLat } from '@/lib/types';
 
 const a: LngLat = { lng: -122.42, lat: 37.77 };
@@ -32,5 +33,42 @@ describe('staticMapUrl', () => {
 
   it('returns empty string for no coordinates', () => {
     expect(staticMapUrl([], { token: 'tok' })).toBe('');
+  });
+});
+
+describe('staticMapUrl with colored segments', () => {
+  it('emits a FeatureCollection containing each segment stroke color', () => {
+    const url = staticMapUrl(
+      [{ lng: 0, lat: 0 }, { lng: 0, lat: 0.004 }],
+      {
+        token: 'tok',
+        segments: [
+          { coords: [{ lng: 0, lat: 0 }, { lng: 0, lat: 0.002 }], color: GREEN },
+          { coords: [{ lng: 0, lat: 0.002 }, { lng: 0, lat: 0.004 }], color: RED },
+        ],
+      },
+    );
+    const decoded = decodeURIComponent(url);
+    expect(decoded).toContain('FeatureCollection');
+    expect(decoded).toContain(GREEN);
+    expect(decoded).toContain(RED);
+  });
+
+  it('stays under the Mapbox URL length limit for a long, many-segment route', () => {
+    // 80 alternating-color segments — mirrors a noisy real elevation profile that
+    // flips grade bands frequently. capSegments must bring this under the limit.
+    const segments = Array.from({ length: 80 }, (_, i) => {
+      const lat0 = i * 0.002;
+      const coords: LngLat[] = Array.from({ length: 8 }, (_, j) => ({
+        lng: -122.4 + j * 0.0001,
+        lat: lat0 + (0.002 * j) / 8,
+      }));
+      return { coords, color: i % 2 ? RED : GREEN };
+    });
+    const url = staticMapUrl(
+      [{ lng: -122.4, lat: 0 }, { lng: -122.4, lat: 0.14 }],
+      { token: 'tok', segments },
+    );
+    expect(url.length).toBeLessThan(8192);
   });
 });
