@@ -222,9 +222,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_member: {
+        Args: { p_ride_id: string; p_user_id: string }
+        Returns: string
+      }
       can_see_ride: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
+      }
+      cancel_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      decline_member: {
+        Args: { p_ride_id: string; p_user_id: string }
+        Returns: undefined
       }
       is_ride_host: {
         Args: { p_ride_id: string; p_uid: string }
@@ -236,6 +245,10 @@ export type Database = {
       }
       join_ride: { Args: { p_ride_id: string }; Returns: string }
       leave_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      remove_member: {
+        Args: { p_ride_id: string; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
