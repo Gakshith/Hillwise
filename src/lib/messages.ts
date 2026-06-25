@@ -1,0 +1,56 @@
+import { supabase } from '@/lib/supabase';
+import { messageRowToChat, type MessageRow } from '@/lib/chat-format';
+import type { ChatMessage, MessageThread } from '@/lib/message-types';
+
+/** The ride's group thread (auto-created with the ride), or null. */
+export async function getGroupThread(rideId: string): Promise<MessageThread | null> {
+  const { data, error } = await supabase
+    .from('message_threads')
+    .select('id, ride_id, kind, guest_id')
+    .eq('ride_id', rideId).eq('kind', 'group').maybeSingle();
+  if (error) throw error;
+  return data
+    ? { id: data.id, rideId: data.ride_id, kind: 'group', guestId: data.guest_id }
+    : null;
+}
+
+/** Return (creating if needed) this user's DM thread with the ride's host. */
+export async function getOrCreateDmThread(rideId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('get_or_create_dm_thread', { p_ride_id: rideId });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function listMessages(threadId: string, myId: string | null): Promise<ChatMessage[]> {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('id, thread_id, sender_id, kind, body, created_at, profiles(full_name, username)')
+    .eq('thread_id', threadId)
+    .order('created_at', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+  return (data as unknown as MessageRow[]).map((r) => messageRowToChat(r, myId));
+}
+
+export async function sendMessage(threadId: string, senderId: string, body: string): Promise<void> {
+  const { error } = await supabase
+    .from('messages')
+    .insert({ thread_id: threadId, sender_id: senderId, kind: 'text', body });
+  if (error) throw error;
+}
+
+/** Subscribe to new messages on a thread. Returns an unsubscribe fn. RLS still
+ *  applies, so only accessible threads stream. */
+export function subscribeToThread(threadId: string, onInsert: () => void): () => void {
+  const channel = supabase
+    .channel(`thread:${threadId}`)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${threadId}` },
+      () => onInsert(),
+    )
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
