@@ -44,6 +44,119 @@ export type Database = {
         }
         Relationships: []
       }
+      ride_members: {
+        Row: {
+          created_at: string
+          id: string
+          ride_id: string
+          role: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ride_id: string
+          role?: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ride_id?: string
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_members_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rides: {
+        Row: {
+          capacity: number | null
+          created_at: string
+          description: string | null
+          going_count: number
+          host_id: string
+          id: string
+          join_policy: string
+          meet_label: string
+          meet_lat: number
+          meet_lng: number
+          route: Json | null
+          start_at: string
+          status: string
+          title: string
+          updated_at: string
+          vehicle: string
+          visibility: string
+        }
+        Insert: {
+          capacity?: number | null
+          created_at?: string
+          description?: string | null
+          going_count?: number
+          host_id: string
+          id?: string
+          join_policy?: string
+          meet_label: string
+          meet_lat: number
+          meet_lng: number
+          route?: Json | null
+          start_at: string
+          status?: string
+          title: string
+          updated_at?: string
+          vehicle: string
+          visibility?: string
+        }
+        Update: {
+          capacity?: number | null
+          created_at?: string
+          description?: string | null
+          going_count?: number
+          host_id?: string
+          id?: string
+          join_policy?: string
+          meet_label?: string
+          meet_lat?: number
+          meet_lng?: number
+          route?: Json | null
+          start_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          vehicle?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rides_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_routes: {
         Row: {
           ascent_m: number
@@ -109,7 +222,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_see_ride: {
+        Args: { p_ride_id: string; p_uid: string }
+        Returns: boolean
+      }
+      is_ride_host: {
+        Args: { p_ride_id: string; p_uid: string }
+        Returns: boolean
+      }
+      is_ride_member: {
+        Args: { p_ride_id: string; p_uid: string }
+        Returns: boolean
+      }
+      join_ride: { Args: { p_ride_id: string }; Returns: string }
+      leave_ride: { Args: { p_ride_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
@@ -242,4 +368,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
