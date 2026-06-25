@@ -7,16 +7,19 @@ import mapboxgl from 'mapbox-gl';
 import { useEffect, useRef } from 'react';
 
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
-import type { LngLat } from '@/lib/types';
+import { gradientStops } from '@/lib/route-gradient';
+import type { ElevationSample, LngLat } from '@/lib/types';
 
 type NavMapProps = {
   coordinates: LngLat[];
   position: LngLat | null;
   /** Bump this number to force a recenter on the current position. */
   followKey?: number;
+  profile?: ElevationSample[];
+  distanceM?: number;
 };
 
-export function NavMap({ coordinates, position, followKey }: NavMapProps) {
+export function NavMap({ coordinates, position, followKey, profile, distanceM }: NavMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
@@ -37,6 +40,7 @@ export function NavMap({ coordinates, position, followKey }: NavMapProps) {
     map.on('load', () => {
       map.addSource('route', {
         type: 'geojson',
+        lineMetrics: true,
         data: {
           type: 'Feature',
           properties: {},
@@ -46,12 +50,29 @@ export function NavMap({ coordinates, position, followKey }: NavMapProps) {
           },
         },
       });
+
+      // Color the line by steepness. line-gradient needs lineMetrics on the source;
+      // a single-band route falls back to a solid line-color.
+      const stops =
+        profile && profile.length > 1 && distanceM
+          ? gradientStops(profile, distanceM)
+          : [{ t: 0, color: '#EA580C' }];
+
+      const paint: any = { 'line-width': 5 };
+      if (stops.length > 1) {
+        const expr: any[] = ['step', ['line-progress'], stops[0].color];
+        for (let i = 1; i < stops.length; i++) expr.push(stops[i].t, stops[i].color);
+        paint['line-gradient'] = expr;
+      } else {
+        paint['line-color'] = stops[0].color;
+      }
+
       map.addLayer({
         id: 'route-line',
         type: 'line',
         source: 'route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#EA580C', 'line-width': 5 },
+        paint,
       });
       if (coordinates.length > 1) {
         const bounds = new mapboxgl.LngLatBounds();

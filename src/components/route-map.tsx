@@ -8,14 +8,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMapboxConfigured, MAPBOX_TOKEN } from '@/lib/mapbox';
+import { colorSegments } from '@/lib/route-gradient';
 import { staticMapUrl } from '@/lib/static-map';
-import type { LngLat } from '@/lib/types';
+import type { ElevationSample, LngLat } from '@/lib/types';
 
 export function RouteMap({
   coordinates,
+  profile,
   height = 200,
 }: {
   coordinates: LngLat[];
+  profile?: ElevationSample[];
   height?: number;
 }) {
   const colors = useTheme();
@@ -32,10 +35,16 @@ export function RouteMap({
     );
   }
 
+  const segments =
+    profile && profile.length > 1 && coordinates.length > 1
+      ? colorSegments(coordinates, profile)
+      : undefined;
+
   const uri = staticMapUrl(coordinates, {
     token: MAPBOX_TOKEN,
     width: 640,
     height: Math.round(height * 2),
+    segments,
   });
 
   return (

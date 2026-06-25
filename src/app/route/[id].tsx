@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ElevationGraph } from '@/components/elevation-graph';
+import { RouteLegend } from '@/components/route-legend';
 import { RouteMap } from '@/components/route-map';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -59,8 +60,13 @@ export default function RouteDetail() {
         </Text>
       </View>
 
-      <RouteMap coordinates={geometry?.coordinates ?? []} />
-      {profile.length > 0 && <ElevationGraph samples={profile} />}
+      <RouteMap coordinates={geometry?.coordinates ?? []} profile={profile} />
+      {profile.length > 0 && (
+        <>
+          <RouteLegend />
+          <ElevationGraph samples={profile} />
+        </>
+      )}
 
       <Button
         label="Start"

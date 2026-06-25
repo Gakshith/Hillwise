@@ -7,19 +7,21 @@ import { StyleSheet, Text, View } from 'react-native';
 import { RouteMap } from '@/components/route-map';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { LngLat } from '@/lib/types';
+import type { ElevationSample, LngLat } from '@/lib/types';
 
 type NavMapProps = {
   coordinates: LngLat[];
   position: LngLat | null;
   followKey?: number;
+  profile?: ElevationSample[];
+  distanceM?: number;
 };
 
-export function NavMap({ coordinates }: NavMapProps) {
+export function NavMap({ coordinates, profile }: NavMapProps) {
   const colors = useTheme();
   return (
     <View style={styles.fill}>
-      <RouteMap coordinates={coordinates} height={420} />
+      <RouteMap coordinates={coordinates} profile={profile} height={420} />
       <View style={styles.note}>
         <Text style={[styles.noteText, { color: colors.textSecondary }]}>
           Live following map available in the installed app.

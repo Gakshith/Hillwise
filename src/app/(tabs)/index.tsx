@@ -10,6 +10,7 @@ import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { ElevationGraph } from '@/components/elevation-graph';
 import { RouteCard } from '@/components/route-card';
 import { RouteMap } from '@/components/route-map';
+import { RouteLegend } from '@/components/route-legend';
 import { PlaceField } from '@/components/place-field';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -177,7 +178,8 @@ export default function Plan() {
             />
             {expanded === i && (
               <>
-                <RouteMap coordinates={route.geometry.coordinates} />
+                <RouteMap coordinates={route.geometry.coordinates} profile={route.profile} />
+                <RouteLegend />
                 <ElevationGraph samples={route.profile} />
                 <Button
                   label="Start"
