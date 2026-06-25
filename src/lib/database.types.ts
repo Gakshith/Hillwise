@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      message_threads: {
+        Row: {
+          created_at: string
+          guest_id: string | null
+          id: string
+          kind: string
+          ride_id: string
+        }
+        Insert: {
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          kind: string
+          ride_id: string
+        }
+        Update: {
+          created_at?: string
+          guest_id?: string | null
+          id?: string
+          kind?: string
+          ride_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_threads_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_threads_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          sender_id: string | null
+          thread_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          kind?: string
+          sender_id?: string | null
+          thread_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          sender_id?: string | null
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "message_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -226,6 +307,10 @@ export type Database = {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: string
       }
+      can_access_thread: {
+        Args: { p_thread_id: string; p_uid: string }
+        Returns: boolean
+      }
       can_see_ride: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
@@ -235,6 +320,7 @@ export type Database = {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
       }
+      get_or_create_dm_thread: { Args: { p_ride_id: string }; Returns: string }
       is_ride_host: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
@@ -245,6 +331,10 @@ export type Database = {
       }
       join_ride: { Args: { p_ride_id: string }; Returns: string }
       leave_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      post_system_message: {
+        Args: { p_body: string; p_ride_id: string }
+        Returns: undefined
+      }
       remove_member: {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
