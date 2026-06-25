@@ -3,7 +3,7 @@
 // join_ride/leave_ride RPCs; this screen just wires the mutation + invalidation.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Platform, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { JoinButton } from '@/components/join-button';
@@ -15,6 +15,7 @@ import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { getGroupThread, getOrCreateDmThread } from '@/lib/messages';
 import { deriveRideState, formatStartAt, spotsLeft } from '@/lib/ride-state';
 import {
   approveMember,
@@ -119,6 +120,24 @@ export default function RideDetail() {
     onError: (err) => notify('Could not cancel ride', (err as Error).message),
   });
 
+  const groupThreadMutation = useMutation({
+    mutationFn: () => getGroupThread(id),
+    onSuccess: (thread) => {
+      if (thread) {
+        router.push(`/chat/${thread.id}`);
+      } else {
+        notify('Chat unavailable', 'This ride does not have a group chat yet.');
+      }
+    },
+    onError: (err) => notify('Could not open chat', (err as Error).message),
+  });
+
+  const dmThreadMutation = useMutation({
+    mutationFn: () => getOrCreateDmThread(id),
+    onSuccess: (threadId) => router.push(`/chat/${threadId}`),
+    onError: (err) => notify('Could not message host', (err as Error).message),
+  });
+
   function handleCancelRide() {
     confirm('Cancel ride', 'Are you sure you want to cancel this ride? This cannot be undone.', () =>
       cancelMutation.mutate()
@@ -184,6 +203,27 @@ export default function RideDetail() {
 
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{going}</Text>
       <MemberAvatars members={members ?? []} />
+
+      <View style={styles.chatActions}>
+        {(isHost || me === 'going') && (
+          <Button
+            label="Chat"
+            variant="secondary"
+            onPress={() => groupThreadMutation.mutate()}
+            loading={groupThreadMutation.isPending}
+            style={styles.chatButton}
+          />
+        )}
+        {!isHost && !!session && (
+          <Button
+            label="Message host"
+            variant="secondary"
+            onPress={() => dmThreadMutation.mutate()}
+            loading={dmThreadMutation.isPending}
+            style={styles.chatButton}
+          />
+        )}
+      </View>
 
       {state === 'cancelled' && (
         <Text style={[styles.banner, { color: colors.textSecondary }]}>This ride was cancelled.</Text>
@@ -274,6 +314,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: '700' },
   meta: { fontSize: 14 },
   banner: { fontSize: 14, fontStyle: 'italic', marginVertical: Spacing.two },
+  chatActions: { flexDirection: 'row', gap: Spacing.two, marginVertical: Spacing.two },
+  chatButton: { flex: 1 },
   hostSection: { marginTop: Spacing.four },
   hostBlock: { marginBottom: Spacing.four },
   sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: Spacing.two },
