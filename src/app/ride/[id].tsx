@@ -103,6 +103,7 @@ export default function RideDetail() {
   const mutating = joinMutation.isPending || leaveMutation.isPending;
   const host = members?.find((m) => m.role === 'host');
   const hostName = host?.profile?.fullName || host?.profile?.username || 'a rider';
+  const isHost = !!session && ride.hostId === session.user.id;
 
   return (
     <Screen>
@@ -129,14 +130,20 @@ export default function RideDetail() {
       )}
 
       {state !== 'cancelled' && state !== 'completed' && (
-        <JoinButton
-          membership={me as MemberStatus | null}
-          joinPolicy={ride.joinPolicy}
-          isFull={spotsLeft(ride) === 0}
-          onJoin={handleJoin}
-          onLeave={handleLeave}
-          loading={mutating}
-        />
+        isHost ? (
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
+            You’re hosting this ride.
+          </Text>
+        ) : (
+          <JoinButton
+            membership={me as MemberStatus | null}
+            joinPolicy={ride.joinPolicy}
+            isFull={spotsLeft(ride) === 0}
+            onJoin={handleJoin}
+            onLeave={handleLeave}
+            loading={mutating}
+          />
+        )
       )}
     </Screen>
   );
