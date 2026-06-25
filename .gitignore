@@ -51,3 +51,6 @@ graphify-out/
 
 expo-env.d.ts
 # @end expo-cli
+# Ruflo/agentdb runtime artifacts
+agentdb.rvf*
+ruvector.db
