@@ -34,6 +34,25 @@ export async function geocode(
   }));
 }
 
+/** Reverse-geocode a coordinate to its nearest place label (for "use my location"). */
+export async function reverseGeocode(
+  point: LngLat,
+  opts: { fetchFn?: FetchFn } = {},
+): Promise<GeocodeResult | null> {
+  const fetchFn = opts.fetchFn ?? fetch;
+  const url =
+    `${BASE}/geocoding/v5/mapbox.places/${point.lng},${point.lat}.json` +
+    `?limit=1&access_token=${MAPBOX_TOKEN}`;
+  const res = await fetchFn(url);
+  if (!res.ok) throw new Error(`Reverse geocoding failed: ${res.status}`);
+  const data = (await res.json()) as {
+    features: { place_name: string; center: [number, number] }[];
+  };
+  const f = data.features[0];
+  if (!f) return null;
+  return { label: f.place_name, lng: f.center[0], lat: f.center[1] };
+}
+
 export async function getRouteAlternatives(
   origin: LngLat,
   dest: LngLat,

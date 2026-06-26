@@ -3,7 +3,7 @@ import type { MemberStatus, Ride } from '@/lib/ride-types';
 
 const base: Ride = {
   id: 'r1', hostId: 'h', title: 'Morning hills', description: null, vehicle: 'bike',
-  startAt: '2999-01-01T08:00:00Z', meetLabel: 'Ferry Building', meetLat: 37.79, meetLng: -122.39,
+  startAt: '2999-01-01T08:00:00Z', endAt: null, meetLabel: 'Ferry Building', meetLat: 37.79, meetLng: -122.39,
   joinPolicy: 'open', visibility: 'public', capacity: 5, status: 'open', route: null,
   goingCount: 2, createdAt: '2026-06-01T00:00:00Z',
 };
@@ -71,5 +71,38 @@ describe('formatStartAt', () => {
     // contains a year and a colon (time), regardless of locale/timezone
     expect(out).toMatch(/2026/);
     expect(out).toMatch(/:/);
+  });
+});
+
+import { formatTimeRange, composeRideTimes } from '@/lib/ride-state';
+
+describe('formatTimeRange', () => {
+  it('returns just the start when no end', () => {
+    expect(formatTimeRange('2026-06-27T15:30:00Z', null)).toMatch(/:/);
+  });
+  it('returns a range when end is set', () => {
+    expect(formatTimeRange('2026-06-27T15:30:00Z', '2026-06-27T18:00:00Z')).toContain('–');
+  });
+});
+
+describe('composeRideTimes', () => {
+  const now = new Date('2026-06-24T00:00:00Z');
+  it('composes start and optional end (same day)', () => {
+    const r = composeRideTimes('2999-07-04', '08:30', '11:00', now);
+    expect('startAt' in r && r.startAt).toBeTruthy();
+    expect('endAt' in r && r.endAt).toBeTruthy();
+  });
+  it('allows an empty end', () => {
+    const r = composeRideTimes('2999-07-04', '08:30', '', now) as { startAt: string; endAt: string | null };
+    expect(r.endAt).toBeNull();
+  });
+  it('rejects a past start', () => {
+    expect(composeRideTimes('2020-01-01', '08:30', '', now)).toHaveProperty('error');
+  });
+  it('rejects end before start', () => {
+    expect(composeRideTimes('2999-07-04', '11:00', '08:30', now)).toHaveProperty('error');
+  });
+  it('rejects a missing date or start', () => {
+    expect(composeRideTimes('', '08:30', '', now)).toHaveProperty('error');
   });
 });

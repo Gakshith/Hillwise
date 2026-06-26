@@ -41,3 +41,34 @@ export function formatStartAt(iso: string): string {
     hour: 'numeric', minute: '2-digit',
   });
 }
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+/** "8:30 AM" or "8:30 AM – 11:00 AM" when an end time is set. */
+export function formatTimeRange(startISO: string, endISO: string | null): string {
+  const start = formatTime(startISO);
+  return endISO ? `${start} – ${formatTime(endISO)}` : start;
+}
+
+/** Compose start/end ISO timestamps from a date + time strings (same day). Pure. */
+export function composeRideTimes(
+  dateStr: string,
+  startStr: string,
+  endStr: string,
+  now: Date,
+): { startAt: string; endAt: string | null } | { error: string } {
+  if (!dateStr || !startStr) return { error: 'Pick a date and a start time.' };
+  const start = new Date(`${dateStr}T${startStr}`);
+  if (Number.isNaN(start.getTime())) return { error: 'Invalid date or start time.' };
+  if (start.getTime() <= now.getTime()) return { error: 'Start must be in the future.' };
+  let endAt: string | null = null;
+  if (endStr) {
+    const end = new Date(`${dateStr}T${endStr}`);
+    if (Number.isNaN(end.getTime())) return { error: 'Invalid end time.' };
+    if (end.getTime() <= start.getTime()) return { error: 'End must be after start.' };
+    endAt = end.toISOString();
+  }
+  return { startAt: start.toISOString(), endAt };
+}

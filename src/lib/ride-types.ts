@@ -27,6 +27,7 @@ export type Ride = {
   description: string | null;
   vehicle: Vehicle;
   startAt: string; // ISO timestamptz
+  endAt: string | null; // ISO timestamptz, optional
   meetLabel: string;
   meetLat: number;
   meetLng: number;

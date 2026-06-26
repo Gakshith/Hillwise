@@ -2,6 +2,7 @@
 // (uses an injected `search` — the Plan screen passes Mapbox geocode). Selecting a
 // suggestion hands back the full {label, lng, lat} so no re-geocoding is needed.
 
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -17,6 +18,8 @@ type PlaceFieldProps = {
   onSelect: (place: GeocodeResult) => void;
   search: (q: string) => Promise<GeocodeResult[]>;
   placeholder?: string;
+  /** When provided, shows a "Use my location" row that resolves the field from GPS. */
+  onUseMyLocation?: () => Promise<void>;
 };
 
 export function PlaceField({
@@ -26,12 +29,24 @@ export function PlaceField({
   onSelect,
   search,
   placeholder,
+  onUseMyLocation,
 }: PlaceFieldProps) {
   const colors = useTheme();
   const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
   const [open, setOpen] = useState(false);
   const [noMatch, setNoMatch] = useState(false);
+  const [locating, setLocating] = useState(false);
   const skipNext = useRef(false);
+
+  async function handleUseMyLocation() {
+    if (!onUseMyLocation || locating) return;
+    setLocating(true);
+    try {
+      await onUseMyLocation();
+    } finally {
+      setLocating(false);
+    }
+  }
 
   useEffect(() => {
     // Skip the search triggered by setting the text after a selection.
@@ -89,6 +104,17 @@ export function PlaceField({
           { backgroundColor: colors.backgroundElement, color: colors.text },
         ]}
       />
+      {onUseMyLocation && (
+        <Pressable
+          onPress={handleUseMyLocation}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.useLocation, pressed && { opacity: 0.6 }]}>
+          <Ionicons name="locate" size={16} color={colors.accent} />
+          <Text style={[styles.useLocationText, { color: colors.accent }]}>
+            {locating ? 'Locating…' : 'Use my location'}
+          </Text>
+        </Pressable>
+      )}
       {open && (suggestions.length > 0 || noMatch) && (
         <View style={[styles.dropdown, { backgroundColor: colors.backgroundElement }]}>
           {noMatch ? (
@@ -117,4 +143,6 @@ const styles = StyleSheet.create({
   input: { height: 50, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
   dropdown: { borderRadius: 12, overflow: 'hidden' },
   row: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, fontSize: 15 },
+  useLocation: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: Spacing.one },
+  useLocationText: { fontSize: 14, fontWeight: '600' },
 });
