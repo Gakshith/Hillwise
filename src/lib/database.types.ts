@@ -98,6 +98,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bio: string | null
           created_at: string
           default_vehicle: string
           full_name: string | null
@@ -107,6 +108,7 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           default_vehicle?: string
           full_name?: string | null
@@ -116,6 +118,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           default_vehicle?: string
           full_name?: string | null
@@ -175,6 +178,7 @@ export type Database = {
           capacity: number | null
           created_at: string
           description: string | null
+          end_at: string | null
           going_count: number
           host_id: string
           id: string
@@ -194,6 +198,7 @@ export type Database = {
           capacity?: number | null
           created_at?: string
           description?: string | null
+          end_at?: string | null
           going_count?: number
           host_id: string
           id?: string
@@ -213,6 +218,7 @@ export type Database = {
           capacity?: number | null
           created_at?: string
           description?: string | null
+          end_at?: string | null
           going_count?: number
           host_id?: string
           id?: string
