@@ -34,6 +34,12 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Route', presentation: 'card' }}
         />
         <Stack.Screen name="navigate" options={{ headerShown: false }} />
+        <Stack.Screen name="saved-routes" options={{ headerShown: true, title: 'Saved routes' }} />
+        <Stack.Screen name="completed-activities" options={{ headerShown: true, title: 'Activities' }} />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+        <Stack.Screen name="help" options={{ headerShown: true, title: 'Help Guides' }} />
+        <Stack.Screen name="support" options={{ headerShown: true, title: 'Support' }} />
+        <Stack.Screen name="whats-new" options={{ headerShown: true, title: "What's New" }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!session}>

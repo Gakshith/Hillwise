@@ -4,6 +4,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { AccountMenuButton } from '@/components/account-menu';
 import { useTheme } from '@/hooks/use-theme';
 
 
@@ -18,6 +19,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
         tabBarStyle: { backgroundColor: colors.background },
+        headerRight: () => <AccountMenuButton />,
       }}>
       <Tabs.Screen
         name="index"
