@@ -7,10 +7,13 @@ import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { GoogleButton } from '@/components/ui/google-button';
+import { OrDivider } from '@/components/ui/or-divider';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { signInWithGoogle } from '@/lib/oauth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 function notify(title: string, message: string) {
@@ -26,7 +29,15 @@ export default function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [sent, setSent] = useState(false);
+
+  async function handleGoogle() {
+    setGoogleLoading(true);
+    const { error } = await signInWithGoogle();
+    setGoogleLoading(false);
+    if (error) notify('Could not continue with Google', error);
+  }
 
   async function handleSignUp() {
     if (!email || !password) {
@@ -85,6 +96,9 @@ export default function SignUp() {
           Backend not configured yet — set Supabase keys in .env to enable sign-up.
         </Text>
       )}
+
+      <GoogleButton onPress={handleGoogle} loading={googleLoading} />
+      <OrDivider />
 
       <TextField
         label="Email"
