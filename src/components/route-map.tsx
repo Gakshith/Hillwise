@@ -40,11 +40,17 @@ export function RouteMap({
       ? colorSegments(coordinates, profile)
       : undefined;
 
+  const start = coordinates[0];
+  const end = coordinates[coordinates.length - 1];
   const uri = staticMapUrl(coordinates, {
     token: MAPBOX_TOKEN,
     width: 640,
     height: Math.round(height * 2),
     segments,
+    markers: [
+      { lngLat: start, color: '16A34A' },
+      { lngLat: end, color: 'DC2626' },
+    ],
   });
 
   return (

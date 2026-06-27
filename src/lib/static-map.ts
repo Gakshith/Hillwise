@@ -22,6 +22,7 @@ type StaticMapOptions = {
   style?: string;
   stroke?: string; // hex without '#'
   segments?: ColorSegment[]; // when present, draw multi-color FeatureCollection
+  markers?: { lngLat: LngLat; color: string }[]; // color = hex without '#'
 };
 
 /** Build a Static Images API URL that overlays the route as a GeoJSON line. */
@@ -69,8 +70,12 @@ export function staticMapUrl(coords: LngLat[], opts: StaticMapOptions): string {
   }
 
   const overlay = `geojson(${encodeURIComponent(JSON.stringify(overlayJson))})`;
+  const pins = (opts.markers ?? [])
+    .map((m) => `pin-s+${m.color}(${round5(m.lngLat.lng)},${round5(m.lngLat.lat)})`)
+    .join(',');
+  const overlays = pins ? `${pins},${overlay}` : overlay;
   return (
-    `https://api.mapbox.com/styles/v1/${style}/static/${overlay}` +
+    `https://api.mapbox.com/styles/v1/${style}/static/${overlays}` +
     `/auto/${width}x${height}@2x?padding=40&access_token=${opts.token}`
   );
 }

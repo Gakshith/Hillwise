@@ -54,6 +54,24 @@ describe('staticMapUrl with colored segments', () => {
     expect(decoded).toContain(RED);
   });
 
+  it('markers render as pin overlays before the geojson overlay', () => {
+    const coords = [
+      { lng: -122.4, lat: 37.7 },
+      { lng: -122.41, lat: 37.71 },
+    ];
+    const url = staticMapUrl(coords, {
+      token: 'tok',
+      markers: [
+        { lngLat: coords[0], color: '16A34A' },
+        { lngLat: coords[1], color: 'DC2626' },
+      ],
+    });
+    expect(url).toContain('pin-s+16A34A(-122.4,37.7)');
+    expect(url).toContain('pin-s+DC2626(-122.41,37.71)');
+    // pins come before the geojson overlay
+    expect(url.indexOf('pin-s+16A34A')).toBeLessThan(url.indexOf('geojson('));
+  });
+
   it('stays under the Mapbox URL length limit for a long, many-segment route', () => {
     // 80 alternating-color segments — mirrors a noisy real elevation profile that
     // flips grade bands frequently. capSegments must bring this under the limit.
