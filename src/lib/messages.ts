@@ -24,7 +24,7 @@ export async function getOrCreateDmThread(rideId: string): Promise<string> {
 export async function listMessages(threadId: string, myId: string | null): Promise<ChatMessage[]> {
   const { data, error } = await supabase
     .from('messages')
-    .select('id, thread_id, sender_id, kind, body, created_at, profiles(full_name, username)')
+    .select('id, thread_id, sender_id, kind, body, created_at, profiles(full_name, username, avatar_url)')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: true })
     .limit(200);
@@ -36,6 +36,22 @@ export async function sendMessage(threadId: string, senderId: string, body: stri
   const { error } = await supabase
     .from('messages')
     .insert({ thread_id: threadId, sender_id: senderId, kind: 'text', body });
+  if (error) throw error;
+}
+
+/** Upload a picked image to chat-images/{threadId}/{ts}.jpg and post it as an image message. */
+export async function sendImageMessage(threadId: string, senderId: string, uri: string): Promise<void> {
+  const res = await fetch(uri);
+  const blob = await res.blob();
+  const path = `${threadId}/${Date.now()}.jpg`;
+  const { error: upErr } = await supabase.storage
+    .from('chat-images')
+    .upload(path, blob, { contentType: blob.type || 'image/jpeg' });
+  if (upErr) throw upErr;
+  const { data } = supabase.storage.from('chat-images').getPublicUrl(path);
+  const { error } = await supabase
+    .from('messages')
+    .insert({ thread_id: threadId, sender_id: senderId, kind: 'image', body: data.publicUrl });
   if (error) throw error;
 }
 
