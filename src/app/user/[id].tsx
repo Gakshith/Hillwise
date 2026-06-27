@@ -2,7 +2,7 @@
 // name, username, default vehicle). No edit controls — that lives in the
 // signed-in user's own Profile tab.
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Platform, Alert, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -12,19 +12,34 @@ import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { followUser, getFollowStats, unfollowUser } from '@/lib/follows';
 import { getOrCreateDm } from '@/lib/messages';
 import { getPublicProfile } from '@/lib/profiles';
 
 export default function PublicProfileScreen() {
   const colors = useTheme();
   const { session } = useAuth();
+  const myId = session?.user?.id;
+  const queryClient = useQueryClient();
   const { id, rideId } = useLocalSearchParams<{ id: string; rideId?: string }>();
-  const isSelf = session?.user?.id === id;
+  const isSelf = myId === id;
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile', id],
     queryFn: () => getPublicProfile(id),
     enabled: !!id,
+  });
+
+  const { data: follow } = useQuery({
+    queryKey: ['follow-stats', id],
+    queryFn: () => getFollowStats(id),
+    enabled: !!id,
+  });
+
+  const followMutation = useMutation({
+    mutationFn: () =>
+      follow?.isFollowing ? unfollowUser(myId as string, id) : followUser(myId as string, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['follow-stats', id] }),
   });
 
   const dmMutation = useMutation({
@@ -70,13 +85,31 @@ export default function PublicProfileScreen() {
           <Text style={[styles.bio, { color: colors.text }]}>{profile.bio}</Text>
         )}
 
-        {!isSelf && rideId && (
-          <View style={styles.messageBtn}>
+        <View style={styles.counts}>
+          <Text style={[styles.count, { color: colors.text }]}>
+            {follow?.followers ?? 0} <Text style={{ color: colors.textSecondary }}>followers</Text>
+          </Text>
+          <Text style={[styles.count, { color: colors.text }]}>
+            {follow?.following ?? 0} <Text style={{ color: colors.textSecondary }}>following</Text>
+          </Text>
+        </View>
+
+        {!isSelf && (
+          <View style={styles.actions}>
             <Button
-              label="Message"
-              onPress={() => dmMutation.mutate()}
-              loading={dmMutation.isPending}
+              label={follow?.isFollowing ? 'Following' : 'Follow'}
+              variant={follow?.isFollowing ? 'secondary' : 'primary'}
+              onPress={() => myId && followMutation.mutate()}
+              loading={followMutation.isPending}
             />
+            {rideId && (
+              <Button
+                label="Message"
+                variant="secondary"
+                onPress={() => dmMutation.mutate()}
+                loading={dmMutation.isPending}
+              />
+            )}
           </View>
         )}
 
@@ -95,7 +128,9 @@ const styles = StyleSheet.create({
   fullName: { fontSize: 22, fontWeight: '700' },
   username: { fontSize: 15 },
   bio: { fontSize: 14, textAlign: 'center', paddingHorizontal: Spacing.four },
-  messageBtn: { width: '100%', marginTop: Spacing.two },
+  counts: { flexDirection: 'row', gap: Spacing.four, marginTop: Spacing.one },
+  count: { fontSize: 15, fontWeight: '700' },
+  actions: { width: '100%', gap: Spacing.two, marginTop: Spacing.two },
   card: {
     width: '100%',
     borderRadius: 14,
