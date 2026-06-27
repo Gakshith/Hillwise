@@ -10,7 +10,10 @@ import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/hooks/use-theme';
+import { nearbyRides } from '@/lib/geo-distance';
+import { getCurrentLocation } from '@/lib/location';
 import { listMyRides, listRides } from '@/lib/rides';
+import type { Ride } from '@/lib/ride-types';
 
 type Segment = 'discover' | 'mine';
 
@@ -35,8 +38,19 @@ export default function Rides() {
     enabled: selected === 'mine' && !!session,
   });
 
+  // User location (once) so Discover can order rides nearest-first.
+  const { data: origin } = useQuery({
+    queryKey: ['my-location'],
+    queryFn: getCurrentLocation,
+    staleTime: Infinity,
+  });
+
   const isDiscover = selected === 'discover';
   const rides = isDiscover ? feedRides : myRides;
+  const items: { ride: Ride; distanceM?: number }[] =
+    isDiscover && origin && rides
+      ? nearbyRides(rides, origin)
+      : (rides ?? []).map((ride) => ({ ride }));
   const isLoading = isDiscover ? feedLoading : mineLoading;
   const isRefetching = isDiscover ? feedRefetching : mineRefetching;
   const refetch = isDiscover ? refetchFeed : refetchMine;
@@ -87,13 +101,17 @@ export default function Rides() {
         </Text>
       ) : (
         <FlatList
-          data={rides}
-          keyExtractor={(r) => r.id}
+          data={items}
+          keyExtractor={(it) => it.ride.id}
           refreshing={isRefetching}
           onRefresh={refetch}
           contentContainerStyle={{ gap: Spacing.three }}
           renderItem={({ item }) => (
-            <RideCard ride={item} onPress={() => router.push(`/ride/${item.id}`)} />
+            <RideCard
+              ride={item.ride}
+              distanceM={item.distanceM}
+              onPress={() => router.push(`/ride/${item.ride.id}`)}
+            />
           )}
         />
       )}

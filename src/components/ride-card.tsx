@@ -9,7 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import type { Ride } from '@/lib/ride-types';
 import { bucketColor } from '@/lib/route-summary';
-import { formatStat } from '@/lib/units';
+import { formatStat, metersToMiles } from '@/lib/units';
 
 const VEHICLE_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   bike: 'bicycle',
@@ -19,11 +19,20 @@ const VEHICLE_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   car: 'car',
 };
 
-export function RideCard({ ride, onPress }: { ride: Ride; onPress: () => void }) {
+export function RideCard({
+  ride,
+  onPress,
+  distanceM,
+}: {
+  ride: Ride;
+  onPress: () => void;
+  distanceM?: number;
+}) {
   const colors = useTheme();
   const cap = ride.capacity;
   const going = `${ride.goingCount}${cap !== null ? `/${cap}` : ''} going`;
   const route = ride.route;
+  const away = distanceM !== undefined ? `${metersToMiles(distanceM).toFixed(1)} mi away` : null;
 
   return (
     <Pressable
@@ -79,6 +88,7 @@ export function RideCard({ ride, onPress }: { ride: Ride; onPress: () => void })
           {spotsLeft(ride) === 0 && (
             <Text style={[styles.meta, { color: colors.textSecondary }]}>· full (waitlist)</Text>
           )}
+          {away && <Text style={[styles.meta, { color: colors.accent }]}>· {away}</Text>}
         </View>
       </View>
     </Pressable>
