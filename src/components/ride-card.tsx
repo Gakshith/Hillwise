@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatStartAt, spotsLeft } from '@/lib/ride-state';
+import { formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import type { Ride } from '@/lib/ride-types';
 
 export function RideCard({ ride, onPress }: { ride: Ride; onPress: () => void }) {
@@ -16,6 +16,11 @@ export function RideCard({ ride, onPress }: { ride: Ride; onPress: () => void })
       style={[styles.card, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
       <Text style={[styles.title, { color: colors.text }]}>{ride.title}</Text>
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{formatStartAt(ride.startAt)}</Text>
+      {ride.endAt && (
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>
+          {formatTimeRange(ride.startAt, ride.endAt)}
+        </Text>
+      )}
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{ride.meetLabel}</Text>
       <View style={styles.row}>
         <Text style={[styles.badge, { color: colors.accent }]}>{ride.vehicle}</Text>

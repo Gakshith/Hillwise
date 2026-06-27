@@ -6,15 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getPublicProfile } from '@/lib/profiles';
-
-function initialsFor(fullName: string | null, username: string | null): string {
-  const source = fullName || username || '?';
-  return source.trim().slice(0, 2).toUpperCase();
-}
 
 export default function PublicProfileScreen() {
   const colors = useTheme();
@@ -45,10 +41,8 @@ export default function PublicProfileScreen() {
   return (
     <Screen center>
       <View style={styles.wrap}>
-        <View style={[styles.avatar, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
-          <Text style={[styles.initials, { color: colors.text }]}>
-            {initialsFor(profile.fullName, profile.username)}
-          </Text>
+        <View style={styles.avatarWrap}>
+          <Avatar url={profile.avatarUrl} name={profile.fullName || profile.username} size={96} />
         </View>
 
         <Text style={[styles.fullName, { color: colors.text }]}>
@@ -56,6 +50,9 @@ export default function PublicProfileScreen() {
         </Text>
         {profile.username && (
           <Text style={[styles.username, { color: colors.textSecondary }]}>@{profile.username}</Text>
+        )}
+        {profile.bio && (
+          <Text style={[styles.bio, { color: colors.text }]}>{profile.bio}</Text>
         )}
 
         <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
@@ -69,18 +66,10 @@ export default function PublicProfileScreen() {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: Spacing.two },
-  avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.two,
-  },
-  initials: { fontSize: 32, fontWeight: '700' },
+  avatarWrap: { marginBottom: Spacing.two },
   fullName: { fontSize: 22, fontWeight: '700' },
   username: { fontSize: 15 },
+  bio: { fontSize: 14, textAlign: 'center', paddingHorizontal: Spacing.four },
   card: {
     width: '100%',
     borderRadius: 14,

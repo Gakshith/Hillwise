@@ -16,7 +16,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { getGroupThread, getOrCreateDmThread } from '@/lib/messages';
-import { deriveRideState, formatStartAt, spotsLeft } from '@/lib/ride-state';
+import { deriveRideState, formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import {
   approveMember,
   cancelRide,
@@ -191,6 +191,11 @@ export default function RideDetail() {
     <Screen>
       <Text style={[styles.title, { color: colors.text }]}>{ride.title}</Text>
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{formatStartAt(ride.startAt)}</Text>
+      {ride.endAt && (
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>
+          {formatTimeRange(ride.startAt, ride.endAt)}
+        </Text>
+      )}
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{ride.meetLabel}</Text>
       <Text style={[styles.meta, { color: colors.textSecondary }]}>Hosted by {hostName}</Text>
 

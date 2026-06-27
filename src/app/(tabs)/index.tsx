@@ -21,7 +21,7 @@ import { useAuth } from '@/lib/auth';
 import { setActiveRoute } from '@/lib/active-route';
 import { demoPlan } from '@/lib/demo';
 import { getCurrentLocation } from '@/lib/location';
-import { geocode, isMapboxConfigured, type GeocodeResult } from '@/lib/mapbox';
+import { geocode, isMapboxConfigured, reverseGeocode, type GeocodeResult } from '@/lib/mapbox';
 import { planRoutes } from '@/lib/planner';
 import { saveRoute } from '@/lib/routes';
 import type { LngLat, PlannedRoute, Vehicle } from '@/lib/types';
@@ -110,6 +110,19 @@ export default function Plan() {
 
   const canSave = !!session?.user && !!endpoints;
 
+  async function onUseMyLocation() {
+    const p = await getCurrentLocation();
+    if (!p) {
+      notify('Location unavailable', 'Allow location access to use this.');
+      return;
+    }
+    const g = await reverseGeocode(p);
+    if (g) {
+      setOrigin(g.label);
+      setOriginSel(g);
+    }
+  }
+
   return (
     <Screen>
       <Text style={[styles.heading, { color: colors.text }]}>Plan a ride</Text>
@@ -133,6 +146,7 @@ export default function Plan() {
         onSelect={setOriginSel}
         search={searchPlaces}
         placeholder="Start address or place"
+        onUseMyLocation={onUseMyLocation}
       />
       <PlaceField
         label="To"

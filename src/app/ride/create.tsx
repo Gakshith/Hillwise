@@ -9,6 +9,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { PlaceField } from '@/components/place-field';
 import { Button } from '@/components/ui/button';
+import { DateField, TimeField } from '@/components/ui/datetime-field';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
@@ -16,7 +17,9 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getActiveRoute } from '@/lib/active-route';
 import { useAuth } from '@/lib/auth';
-import { geocode, type GeocodeResult } from '@/lib/mapbox';
+import { getCurrentLocation } from '@/lib/location';
+import { geocode, reverseGeocode, type GeocodeResult } from '@/lib/mapbox';
+import { composeRideTimes } from '@/lib/ride-state';
 import { createRide, type CreateRideInput } from '@/lib/rides';
 import type { JoinPolicy, RouteSnapshot, Visibility } from '@/lib/ride-types';
 import type { Vehicle } from '@/lib/types';
@@ -90,7 +93,9 @@ export default function CreateRide() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [vehicle, setVehicle] = useState<Vehicle>('bike');
-  const [startText, setStartText] = useState('');
+  const [dateText, setDateText] = useState('');
+  const [startTimeText, setStartTimeText] = useState('');
+  const [endTimeText, setEndTimeText] = useState('');
   const [meetText, setMeetText] = useState('');
   const [meetSel, setMeetSel] = useState<GeocodeResult | null>(null);
   const [capacityText, setCapacityText] = useState('');
@@ -100,6 +105,19 @@ export default function CreateRide() {
   const [submitting, setSubmitting] = useState(false);
 
   const activeRoute = getActiveRoute();
+
+  async function onUseMyLocation() {
+    const p = await getCurrentLocation();
+    if (!p) {
+      notify('Location unavailable', 'Allow location access to use this.');
+      return;
+    }
+    const g = await reverseGeocode(p);
+    if (g) {
+      setMeetText(g.label);
+      setMeetSel(g);
+    }
+  }
 
   async function onSubmit() {
     if (!session?.user) {
@@ -114,13 +132,9 @@ export default function CreateRide() {
       notify('Meeting point required', 'Pick a meeting point from the suggestions.');
       return;
     }
-    const startDate = new Date(startText.replace(' ', 'T'));
-    if (Number.isNaN(startDate.getTime())) {
-      notify('Invalid date/time', 'Use the format YYYY-MM-DD HH:MM.');
-      return;
-    }
-    if (startDate.getTime() <= Date.now()) {
-      notify('Start time must be in the future', 'Pick a date/time after now.');
+    const times = composeRideTimes(dateText, startTimeText, endTimeText, new Date());
+    if ('error' in times) {
+      notify('Check the date & time', times.error);
       return;
     }
 
@@ -140,7 +154,8 @@ export default function CreateRide() {
       title: title.trim(),
       description: description.trim().length > 0 ? description.trim() : undefined,
       vehicle,
-      startAt: startDate.toISOString(),
+      startAt: times.startAt,
+      endAt: times.endAt,
       meetLabel: meetSel.label,
       meetLat: meetSel.lat,
       meetLng: meetSel.lng,
@@ -177,13 +192,9 @@ export default function CreateRide() {
 
       <VehiclePicker value={vehicle} onChange={setVehicle} />
 
-      <TextField
-        label="Start date & time"
-        value={startText}
-        onChangeText={setStartText}
-        placeholder="YYYY-MM-DD HH:MM"
-        autoCapitalize="none"
-      />
+      <DateField label="Date" value={dateText} onChange={setDateText} />
+      <TimeField label="Start time" value={startTimeText} onChange={setStartTimeText} />
+      <TimeField label="End time (optional)" value={endTimeText} onChange={setEndTimeText} />
 
       <PlaceField
         label="Meeting point"
@@ -195,6 +206,7 @@ export default function CreateRide() {
         onSelect={setMeetSel}
         search={(q) => geocode(q)}
         placeholder="Where to meet"
+        onUseMyLocation={onUseMyLocation}
       />
 
       <TextField
