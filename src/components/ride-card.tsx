@@ -1,42 +1,105 @@
-// A ride summary card for the feed.
+// Rich ride card for the feed: a route-map cover (when a route is attached),
+// title, time, meeting point, and a stats row (distance/climb/effort + going).
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { RouteMap } from '@/components/route-map';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import type { Ride } from '@/lib/ride-types';
+import { bucketColor } from '@/lib/route-summary';
+import { formatStat } from '@/lib/units';
+
+const VEHICLE_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
+  bike: 'bicycle',
+  ebike: 'bicycle',
+  scooter: 'bicycle',
+  walk: 'walk',
+  car: 'car',
+};
 
 export function RideCard({ ride, onPress }: { ride: Ride; onPress: () => void }) {
   const colors = useTheme();
   const cap = ride.capacity;
   const going = `${ride.goingCount}${cap !== null ? `/${cap}` : ''} going`;
+  const route = ride.route;
+
   return (
     <Pressable
       onPress={onPress}
       style={[styles.card, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
-      <Text style={[styles.title, { color: colors.text }]}>{ride.title}</Text>
-      <Text style={[styles.meta, { color: colors.textSecondary }]}>{formatStartAt(ride.startAt)}</Text>
-      {ride.endAt && (
-        <Text style={[styles.meta, { color: colors.textSecondary }]}>
-          {formatTimeRange(ride.startAt, ride.endAt)}
-        </Text>
+      {route ? (
+        <View style={styles.cover}>
+          <RouteMap coordinates={route.coordinates} profile={route.profile} height={150} />
+        </View>
+      ) : (
+        <View style={[styles.coverFallback, { backgroundColor: colors.background }]}>
+          <Ionicons
+            name={VEHICLE_ICON[ride.vehicle] ?? 'bicycle'}
+            size={40}
+            color={colors.textSecondary}
+          />
+        </View>
       )}
-      <Text style={[styles.meta, { color: colors.textSecondary }]}>{ride.meetLabel}</Text>
-      <View style={styles.row}>
-        <Text style={[styles.badge, { color: colors.accent }]}>{ride.vehicle}</Text>
-        <Text style={[styles.meta, { color: colors.textSecondary }]}>{going}</Text>
-        {spotsLeft(ride) === 0 && (
-          <Text style={[styles.meta, { color: colors.textSecondary }]}>· full (waitlist)</Text>
-        )}
+
+      <View style={styles.body}>
+        <Text style={[styles.title, { color: colors.text }]}>{ride.title}</Text>
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>
+          {formatStartAt(ride.startAt)}
+          {ride.endAt ? ` · ${formatTimeRange(ride.startAt, ride.endAt)}` : ''}
+        </Text>
+        <View style={styles.meetRow}>
+          <Ionicons name="location-outline" size={13} color={colors.textSecondary} />
+          <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+            {ride.meetLabel}
+          </Text>
+        </View>
+
+        <View style={styles.stats}>
+          <View style={[styles.chip, { backgroundColor: colors.background }]}>
+            <Text style={[styles.chipText, { color: colors.text }]}>{ride.vehicle}</Text>
+          </View>
+          {route && (
+            <>
+              <View style={[styles.chip, { backgroundColor: colors.background }]}>
+                <Text style={[styles.chipText, { color: colors.text }]}>
+                  {formatStat(route.distanceM, route.ascentM)}
+                </Text>
+              </View>
+              <View style={[styles.chip, { backgroundColor: bucketColor(route.effortBucket) }]}>
+                <Text style={styles.chipTextOnColor}>{route.effortBucket}</Text>
+              </View>
+            </>
+          )}
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>{going}</Text>
+          {spotsLeft(ride) === 0 && (
+            <Text style={[styles.meta, { color: colors.textSecondary }]}>· full (waitlist)</Text>
+          )}
+        </View>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.three, gap: 4 },
-  title: { fontSize: 17, fontWeight: '700' },
-  meta: { fontSize: 13 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginTop: 4 },
-  badge: { fontSize: 13, fontWeight: '600', textTransform: 'capitalize' },
+  card: {
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  cover: { width: '100%' },
+  coverFallback: { width: '100%', height: 110, alignItems: 'center', justifyContent: 'center' },
+  body: { padding: Spacing.three, gap: 4 },
+  title: { fontSize: 18, fontWeight: '700' },
+  meta: { fontSize: 13, flexShrink: 1 },
+  meetRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one, marginTop: Spacing.one },
+  chip: { paddingHorizontal: Spacing.two, paddingVertical: 3, borderRadius: 999 },
+  chipText: { fontSize: 12, fontWeight: '600', textTransform: 'capitalize' },
+  chipTextOnColor: { fontSize: 12, fontWeight: '700', color: '#ffffff', textTransform: 'capitalize' },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, marginTop: Spacing.one },
 });
