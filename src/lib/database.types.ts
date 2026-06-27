@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          following_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+        }
+        Relationships: []
+      }
       message_threads: {
         Row: {
           created_at: string
@@ -328,6 +346,14 @@ export type Database = {
       decline_member: {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
+      }
+      follow_stats: {
+        Args: { p_user: string }
+        Returns: {
+          followers: number
+          following: number
+          is_following: boolean
+        }[]
       }
       get_or_create_dm: {
         Args: { p_other: string; p_ride_id: string }
