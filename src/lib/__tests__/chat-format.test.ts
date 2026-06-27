@@ -24,4 +24,14 @@ describe('messageRowToChat', () => {
     expect(sys.mine).toBe(false);
     expect(sys.kind).toBe('system');
   });
+  it('maps sender avatar; text messages have no imageUrl', () => {
+    const m = messageRowToChat({ ...base, profiles: { full_name: 'Ada', username: 'ada', avatar_url: 'http://x/a.jpg' } }, 'me');
+    expect(m.senderAvatarUrl).toBe('http://x/a.jpg');
+    expect(m.imageUrl).toBeNull();
+  });
+  it('image messages expose imageUrl from the row body', () => {
+    const m = messageRowToChat({ ...base, kind: 'image', body: 'http://x/pic.jpg' }, 'me');
+    expect(m.kind).toBe('image');
+    expect(m.imageUrl).toBe('http://x/pic.jpg');
+  });
 });

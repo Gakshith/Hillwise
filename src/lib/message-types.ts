@@ -11,9 +11,11 @@ export type ChatMessage = {
   id: string;
   threadId: string;
   senderId: string | null; // null = system
-  kind: 'text' | 'system';
+  kind: 'text' | 'system' | 'image';
   body: string;
+  imageUrl: string | null; // set when kind === 'image'
   createdAt: string;
   mine: boolean;
   senderName: string | null; // null for system messages
+  senderAvatarUrl: string | null;
 };

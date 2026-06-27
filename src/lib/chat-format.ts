@@ -5,10 +5,10 @@ export type MessageRow = {
   id: string;
   thread_id: string;
   sender_id: string | null;
-  kind: 'text' | 'system';
+  kind: 'text' | 'system' | 'image';
   body: string;
   created_at: string;
-  profiles?: { full_name: string | null; username: string | null } | null;
+  profiles?: { full_name: string | null; username: string | null; avatar_url?: string | null } | null;
 };
 
 export function messageRowToChat(row: MessageRow, myId: string | null): ChatMessage {
@@ -21,8 +21,10 @@ export function messageRowToChat(row: MessageRow, myId: string | null): ChatMess
     senderId: row.sender_id,
     kind: row.kind,
     body: row.body,
+    imageUrl: row.kind === 'image' ? row.body : null,
     createdAt: row.created_at,
     mine: !!myId && row.sender_id === myId,
     senderName,
+    senderAvatarUrl: row.profiles?.avatar_url ?? null,
   };
 }
