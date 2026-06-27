@@ -20,6 +20,7 @@ export type Database = {
           guest_id: string | null
           id: string
           kind: string
+          recipient_id: string | null
           ride_id: string
         }
         Insert: {
@@ -27,6 +28,7 @@ export type Database = {
           guest_id?: string | null
           id?: string
           kind: string
+          recipient_id?: string | null
           ride_id: string
         }
         Update: {
@@ -34,6 +36,7 @@ export type Database = {
           guest_id?: string | null
           id?: string
           kind?: string
+          recipient_id?: string | null
           ride_id?: string
         }
         Relationships: [
@@ -326,7 +329,10 @@ export type Database = {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
       }
-      get_or_create_dm_thread: { Args: { p_ride_id: string }; Returns: string }
+      get_or_create_dm: {
+        Args: { p_other: string; p_ride_id: string }
+        Returns: string
+      }
       is_ride_host: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
@@ -337,6 +343,21 @@ export type Database = {
       }
       join_ride: { Args: { p_ride_id: string }; Returns: string }
       leave_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      list_my_threads: {
+        Args: never
+        Returns: {
+          kind: string
+          last_at: string
+          last_body: string
+          last_kind: string
+          other_avatar: string
+          other_id: string
+          other_name: string
+          ride_id: string
+          ride_title: string
+          thread_id: string
+        }[]
+      }
       post_system_message: {
         Args: { p_body: string; p_ride_id: string }
         Returns: undefined
