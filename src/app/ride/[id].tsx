@@ -8,6 +8,7 @@ import { Platform, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { JoinButton } from '@/components/join-button';
 import { MemberAvatars } from '@/components/member-avatars';
+import { RideActions } from '@/components/ride-actions';
 import { RouteLegend } from '@/components/route-legend';
 import { RouteMap } from '@/components/route-map';
 import { Button } from '@/components/ui/button';
@@ -208,6 +209,8 @@ export default function RideDetail() {
 
       <Text style={[styles.meta, { color: colors.textSecondary }]}>{going}</Text>
       <MemberAvatars members={members ?? []} />
+
+      <RideActions rideId={ride.id} title={ride.title} />
 
       <View style={styles.chatActions}>
         {(isHost || me === 'going') && (
