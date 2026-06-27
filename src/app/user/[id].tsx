@@ -2,24 +2,39 @@
 // name, username, default vehicle). No edit controls — that lives in the
 // signed-in user's own Profile tab.
 
-import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Platform, Alert, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
+import { getOrCreateDm } from '@/lib/messages';
 import { getPublicProfile } from '@/lib/profiles';
 
 export default function PublicProfileScreen() {
   const colors = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const { id, rideId } = useLocalSearchParams<{ id: string; rideId?: string }>();
+  const isSelf = session?.user?.id === id;
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile', id],
     queryFn: () => getPublicProfile(id),
     enabled: !!id,
+  });
+
+  const dmMutation = useMutation({
+    mutationFn: () => getOrCreateDm(rideId as string, id),
+    onSuccess: (threadId) => router.push(`/chat/${threadId}`),
+    onError: (err) => {
+      const msg = `Could not start chat\n\n${(err as Error).message}`;
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert('Could not start chat', (err as Error).message);
+    },
   });
 
   if (isLoading) {
@@ -55,6 +70,16 @@ export default function PublicProfileScreen() {
           <Text style={[styles.bio, { color: colors.text }]}>{profile.bio}</Text>
         )}
 
+        {!isSelf && rideId && (
+          <View style={styles.messageBtn}>
+            <Button
+              label="Message"
+              onPress={() => dmMutation.mutate()}
+              loading={dmMutation.isPending}
+            />
+          </View>
+        )}
+
         <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>Default vehicle</Text>
           <Text style={[styles.value, { color: colors.text }]}>{profile.defaultVehicle}</Text>
@@ -70,6 +95,7 @@ const styles = StyleSheet.create({
   fullName: { fontSize: 22, fontWeight: '700' },
   username: { fontSize: 15 },
   bio: { fontSize: 14, textAlign: 'center', paddingHorizontal: Spacing.four },
+  messageBtn: { width: '100%', marginTop: Spacing.two },
   card: {
     width: '100%',
     borderRadius: 14,

@@ -6,7 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
@@ -26,7 +26,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { decorateMessages, type ChatRow } from '@/lib/chat-view';
-import { listMessages, sendImageMessage, sendMessage, subscribeToThread } from '@/lib/messages';
+import { getThreadMeta, listMessages, sendImageMessage, sendMessage, subscribeToThread } from '@/lib/messages';
 
 export default function ChatThread() {
   const colors = useTheme();
@@ -43,7 +43,19 @@ export default function ChatThread() {
     enabled: !!threadId,
   });
 
+  const { data: meta } = useQuery({
+    queryKey: ['thread-meta', threadId, myId],
+    queryFn: () => getThreadMeta(threadId, myId),
+    enabled: !!threadId,
+  });
+
   const rows = decorateMessages(messages ?? []);
+
+  function openProfile(senderId: string | null) {
+    if (!senderId) return;
+    const q = meta?.rideId ? `?rideId=${meta.rideId}` : '';
+    router.push(`/user/${senderId}${q}`);
+  }
 
   useEffect(() => {
     if (!threadId) return;
@@ -106,13 +118,21 @@ export default function ChatThread() {
     return (
       <View style={[styles.row, msg.mine ? styles.rowMine : styles.rowTheirs]}>
         {!msg.mine && (
-          <View style={styles.gutter}>
+          <Pressable
+            onPress={() => openProfile(msg.senderId)}
+            accessibilityRole="button"
+            accessibilityLabel={msg.senderName ? `View ${msg.senderName}` : 'View profile'}
+            style={styles.gutter}>
             {showAvatar && <Avatar url={msg.senderAvatarUrl} name={msg.senderName} size={28} />}
-          </View>
+          </Pressable>
         )}
         <View style={styles.bubbleCol}>
           {showName && !msg.mine && (
-            <Text style={[styles.senderName, { color: colors.textSecondary }]}>{msg.senderName}</Text>
+            <Text
+              onPress={() => openProfile(msg.senderId)}
+              style={[styles.senderName, { color: colors.textSecondary }]}>
+              {msg.senderName}
+            </Text>
           )}
           <View
             style={[
@@ -149,6 +169,11 @@ export default function ChatThread() {
 
   return (
     <Screen scroll={false}>
+      {meta && (
+        <Text style={[styles.header, { color: colors.text, borderBottomColor: colors.border }]} numberOfLines={1}>
+          {meta.title}
+        </Text>
+      )}
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -192,6 +217,13 @@ export default function ChatThread() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, width: '100%' },
+  header: {
+    fontSize: 18,
+    fontWeight: '700',
+    paddingBottom: Spacing.two,
+    marginBottom: Spacing.one,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   listContent: { paddingBottom: Spacing.three, width: '100%' },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   systemText: {
