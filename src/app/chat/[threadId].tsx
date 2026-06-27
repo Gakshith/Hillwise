@@ -1,27 +1,32 @@
 // Thread chat: realtime message list + composer for a ride's group or DM thread.
 // New rows stream in via subscribeToThread, which just invalidates the query —
 // the refetch keeps ordering/formatting consistent with the initial load.
+// Layout (avatars, grouping, day dividers) comes from the pure decorateMessages.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { listMessages, sendMessage, subscribeToThread } from '@/lib/messages';
-import type { ChatMessage } from '@/lib/message-types';
+import { decorateMessages, type ChatRow } from '@/lib/chat-view';
+import { listMessages, sendImageMessage, sendMessage, subscribeToThread } from '@/lib/messages';
 
 export default function ChatThread() {
   const colors = useTheme();
@@ -29,7 +34,7 @@ export default function ChatThread() {
   const { session } = useAuth();
   const myId = session?.user.id ?? null;
   const queryClient = useQueryClient();
-  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const listRef = useRef<FlatList<ChatRow>>(null);
   const [body, setBody] = useState('');
 
   const { data: messages, isLoading } = useQuery({
@@ -37,6 +42,8 @@ export default function ChatThread() {
     queryFn: () => listMessages(threadId, myId),
     enabled: !!threadId,
   });
+
+  const rows = decorateMessages(messages ?? []);
 
   useEffect(() => {
     if (!threadId) return;
@@ -54,31 +61,87 @@ export default function ChatThread() {
     },
   });
 
+  const imageMutation = useMutation({
+    mutationFn: (uri: string) => sendImageMessage(threadId, session!.user.id, uri),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['messages', threadId] }),
+  });
+
   function handleSend() {
     if (!session || !body.trim()) return;
     sendMutation.mutate();
   }
 
-  function renderItem({ item }: { item: ChatMessage }) {
-    if (item.kind === 'system') {
+  async function handleAttach() {
+    if (!session) return;
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    if (result.canceled || !result.assets[0]) return;
+    imageMutation.mutate(result.assets[0].uri);
+  }
+
+  function renderRow({ item }: { item: ChatRow }) {
+    if (item.type === 'divider') {
       return (
-        <Text style={[styles.systemText, { color: colors.textSecondary }]}>{item.body}</Text>
+        <View style={styles.dividerRow}>
+          <Text
+            style={[
+              styles.dividerText,
+              { color: colors.textSecondary, backgroundColor: colors.backgroundElement },
+            ]}>
+            {item.label}
+          </Text>
+        </View>
       );
     }
 
+    const { msg, showName, showAvatar } = item;
+    if (msg.kind === 'system') {
+      return <Text style={[styles.systemText, { color: colors.textSecondary }]}>{msg.body}</Text>;
+    }
+
+    const time = new Date(msg.createdAt).toLocaleTimeString(undefined, {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
     return (
-      <View style={[styles.bubbleRow, item.mine ? styles.bubbleRowMine : styles.bubbleRowTheirs]}>
-        {!item.mine && item.senderName && (
-          <Text style={[styles.senderName, { color: colors.textSecondary }]}>
-            {item.senderName}
-          </Text>
+      <View style={[styles.row, msg.mine ? styles.rowMine : styles.rowTheirs]}>
+        {!msg.mine && (
+          <View style={styles.gutter}>
+            {showAvatar && <Avatar url={msg.senderAvatarUrl} name={msg.senderName} size={28} />}
+          </View>
         )}
-        <View
-          style={[
-            styles.bubble,
-            { backgroundColor: item.mine ? colors.accent : colors.backgroundElement },
-          ]}>
-          <Text style={{ color: item.mine ? colors.accentText : colors.text }}>{item.body}</Text>
+        <View style={styles.bubbleCol}>
+          {showName && !msg.mine && (
+            <Text style={[styles.senderName, { color: colors.textSecondary }]}>{msg.senderName}</Text>
+          )}
+          <View
+            style={[
+              styles.bubble,
+              { backgroundColor: msg.mine ? colors.accent : colors.backgroundElement },
+              msg.kind === 'image' && styles.imageBubble,
+            ]}>
+            {msg.kind === 'image' && msg.imageUrl ? (
+              <Image
+                source={{ uri: msg.imageUrl }}
+                style={styles.image}
+                contentFit="cover"
+                transition={150}
+                accessibilityLabel="Shared photo"
+              />
+            ) : (
+              <Text style={{ color: msg.mine ? colors.accentText : colors.text }}>{msg.body}</Text>
+            )}
+          </View>
+          {item.showTail && (
+            <Text
+              style={[
+                styles.time,
+                { color: colors.textSecondary },
+                msg.mine ? styles.timeMine : styles.timeTheirs,
+              ]}>
+              {time}
+            </Text>
+          )}
         </View>
       </View>
     );
@@ -91,7 +154,7 @@ export default function ChatThread() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {isLoading ? (
           <Text style={{ color: colors.textSecondary }}>Loading…</Text>
-        ) : !messages || messages.length === 0 ? (
+        ) : rows.length === 0 ? (
           <View style={styles.emptyWrap}>
             <Text style={{ color: colors.textSecondary }}>No messages yet. Say hi!</Text>
           </View>
@@ -99,22 +162,20 @@ export default function ChatThread() {
           <FlatList
             ref={listRef}
             style={styles.flex}
-            data={messages}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
+            data={rows}
+            keyExtractor={(r) => (r.type === 'divider' ? r.id : r.msg.id)}
+            renderItem={renderRow}
             contentContainerStyle={styles.listContent}
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           />
         )}
 
         <View style={styles.composer}>
+          <Pressable accessibilityLabel="Attach photo" onPress={handleAttach} style={styles.attach}>
+            <Text style={{ fontSize: 22 }}>📎</Text>
+          </Pressable>
           <View style={styles.composerField}>
-            <TextField
-              label=""
-              value={body}
-              onChangeText={setBody}
-              placeholder="Message"
-            />
+            <TextField label="" value={body} onChangeText={setBody} placeholder="Message" />
           </View>
           <Button
             label="Send"
@@ -131,19 +192,35 @@ export default function ChatThread() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, width: '100%' },
-  listContent: { gap: Spacing.three, paddingBottom: Spacing.three, width: '100%' },
+  listContent: { paddingBottom: Spacing.three, width: '100%' },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   systemText: {
     alignSelf: 'center',
     fontStyle: 'italic',
     textAlign: 'center',
     width: '100%',
+    marginVertical: Spacing.one,
   },
-  bubbleRow: { maxWidth: '80%' },
-  bubbleRowMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  bubbleRowTheirs: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-  senderName: { fontSize: 12, marginBottom: Spacing.half, marginLeft: Spacing.two },
+  row: { flexDirection: 'row', maxWidth: '85%', gap: Spacing.one, marginBottom: 2 },
+  rowMine: { alignSelf: 'flex-end' },
+  rowTheirs: { alignSelf: 'flex-start' },
+  gutter: { width: 28, justifyContent: 'flex-end' },
+  bubbleCol: { flexShrink: 1 },
+  senderName: { fontSize: 12, marginBottom: 2, marginLeft: Spacing.two },
   bubble: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  imageBubble: { padding: 3 },
+  image: { width: 200, height: 200, borderRadius: 13 },
+  time: { fontSize: 11, marginTop: 2 },
+  timeMine: { alignSelf: 'flex-end', marginRight: Spacing.one },
+  timeTheirs: { alignSelf: 'flex-start', marginLeft: Spacing.two },
+  dividerRow: { alignItems: 'center', marginVertical: Spacing.two },
+  dividerText: {
+    fontSize: 12,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -151,6 +228,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
     width: '100%',
   },
+  attach: { height: 50, width: 40, alignItems: 'center', justifyContent: 'center' },
   composerField: { flex: 1 },
   sendButton: { height: 50 },
 });
