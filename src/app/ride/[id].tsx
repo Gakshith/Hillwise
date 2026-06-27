@@ -15,7 +15,7 @@ import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
-import { getGroupThread, getOrCreateDmThread } from '@/lib/messages';
+import { getGroupThread, getOrCreateDm } from '@/lib/messages';
 import { deriveRideState, formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import {
   approveMember,
@@ -133,7 +133,7 @@ export default function RideDetail() {
   });
 
   const dmThreadMutation = useMutation({
-    mutationFn: () => getOrCreateDmThread(id),
+    mutationFn: () => getOrCreateDm(id, ride!.hostId),
     onSuccess: (threadId) => router.push(`/chat/${threadId}`),
     onError: (err) => notify('Could not message host', (err as Error).message),
   });

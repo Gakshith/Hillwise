@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { messageRowToChat, type MessageRow } from '@/lib/chat-format';
 import type { ChatMessage, MessageThread } from '@/lib/message-types';
+import { toThreadSummary, type ThreadRow, type ThreadSummary } from '@/lib/thread-summary';
 
 /** The ride's group thread (auto-created with the ride), or null. */
 export async function getGroupThread(rideId: string): Promise<MessageThread | null> {
@@ -14,11 +15,56 @@ export async function getGroupThread(rideId: string): Promise<MessageThread | nu
     : null;
 }
 
-/** Return (creating if needed) this user's DM thread with the ride's host. */
-export async function getOrCreateDmThread(rideId: string): Promise<string> {
-  const { data, error } = await supabase.rpc('get_or_create_dm_thread', { p_ride_id: rideId });
+/** Open (creating if needed) the DM thread between the caller and another rider in a ride. */
+export async function getOrCreateDm(rideId: string, otherUserId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('get_or_create_dm', {
+    p_ride_id: rideId,
+    p_other: otherUserId,
+  });
   if (error) throw error;
   return data as string;
+}
+
+/** Thread metadata for the chat header: ride id, kind, and a display title
+ *  (group → ride title; DM → the other rider's name). */
+export async function getThreadMeta(
+  threadId: string,
+  myId: string | null,
+): Promise<{ rideId: string; kind: 'group' | 'dm'; title: string }> {
+  const { data, error } = await supabase
+    .from('message_threads')
+    .select('ride_id, kind, guest_id, recipient_id, rides(title)')
+    .eq('id', threadId)
+    .single();
+  if (error) throw error;
+  const row = data as unknown as {
+    ride_id: string;
+    kind: 'group' | 'dm';
+    guest_id: string | null;
+    recipient_id: string | null;
+    rides: { title: string } | null;
+  };
+  if (row.kind === 'group') {
+    return { rideId: row.ride_id, kind: 'group', title: row.rides?.title ?? 'Ride chat' };
+  }
+  const otherId = row.guest_id === myId ? row.recipient_id : row.guest_id;
+  let title = 'Direct message';
+  if (otherId) {
+    const { data: p } = await supabase
+      .from('profiles')
+      .select('full_name, username')
+      .eq('id', otherId)
+      .maybeSingle();
+    title = p?.full_name || p?.username || 'Rider';
+  }
+  return { rideId: row.ride_id, kind: 'dm', title };
+}
+
+/** All threads (group + DM) the signed-in user can see, newest activity first. */
+export async function listMyThreads(_userId: string): Promise<ThreadSummary[]> {
+  const { data, error } = await supabase.rpc('list_my_threads');
+  if (error) throw error;
+  return (data as ThreadRow[]).map(toThreadSummary);
 }
 
 export async function listMessages(threadId: string, myId: string | null): Promise<ChatMessage[]> {
