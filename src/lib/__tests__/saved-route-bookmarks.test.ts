@@ -12,6 +12,8 @@ jest.mock('@/lib/supabase', () => {
 import { bookmarkRoute, isRouteBookmarked, unbookmarkRoute } from '@/lib/saved-route-bookmarks';
 
 describe('saved-route-bookmarks', () => {
+  beforeEach(() => jest.clearAllMocks());
+
   it('isRouteBookmarked returns true when a row exists', async () => {
     const { __mocks } = require('@/lib/supabase');
     const result = await isRouteBookmarked('u1', 'rt1');
@@ -26,6 +28,9 @@ describe('saved-route-bookmarks', () => {
   });
 
   it('unbookmarkRoute deletes without throwing', async () => {
+    const { __mocks } = require('@/lib/supabase');
     await expect(unbookmarkRoute('u1', 'rt1')).resolves.toBeUndefined();
+    expect(__mocks.from).toHaveBeenCalledWith('saved_route_bookmarks');
+    expect(__mocks.del).toHaveBeenCalled();
   });
 });
