@@ -265,6 +265,32 @@ export type Database = {
           },
         ]
       }
+      saved_rides: {
+        Row: {
+          created_at: string
+          ride_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ride_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ride_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_rides_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_routes: {
         Row: {
           ascent_m: number
