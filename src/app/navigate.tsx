@@ -3,7 +3,7 @@
 
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -13,9 +13,10 @@ import { RouteLegend } from '@/components/route-legend';
 import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useWatchLocation } from '@/hooks/use-watch-location';
+import { useRideRecorder } from '@/hooks/use-ride-recorder';
 import { getActiveRoute } from '@/lib/active-route';
 import { progressAlongRoute, remainingAscentM } from '@/lib/nav-progress';
+import { setRecordedRide } from '@/lib/recorded-ride';
 import { metersToFeet, metersToMiles } from '@/lib/units';
 
 function formatEta(seconds: number): string {
@@ -28,7 +29,8 @@ export default function Navigate() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const route = getActiveRoute();
-  const position = useWatchLocation();
+  const recorder = useRideRecorder();
+  const position = recorder.position;
   const [followKey, setFollowKey] = useState(0);
 
   const stats = useMemo(() => {
@@ -105,7 +107,24 @@ export default function Navigate() {
             Locating you…
           </Text>
         )}
-        <Button label="Stop" variant="secondary" onPress={() => router.back()} />
+        <Button
+          label="Finish"
+          variant="secondary"
+          onPress={() => {
+            const finish = () => {
+              setRecordedRide(recorder.stop(), 'bike');
+              router.replace('/activity/finish');
+            };
+            if (Platform.OS === 'web') {
+              if (window.confirm('Finish ride and save it as an activity?')) finish();
+            } else {
+              Alert.alert('Finish ride?', 'Save this ride as an activity?', [
+                { text: 'Keep riding', style: 'cancel' },
+                { text: 'Finish', onPress: finish },
+              ]);
+            }
+          }}
+        />
       </View>
     </View>
   );
