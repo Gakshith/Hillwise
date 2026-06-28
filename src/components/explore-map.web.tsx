@@ -1,10 +1,10 @@
 // Web Explore map (mapbox-gl): basemap + route line overlays, start pins, a Home
-// marker, a search-radius circle, and click-to-set-center. Selecting a route (card
-// hover or pin click) highlights its line. Native uses the static fallback.
+// marker, a search-radius circle, click-to-set-center, and a Layers button that
+// cycles Outdoors → Satellite → USGS Topo. Native uses the static fallback.
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 import mapboxgl from 'mapbox-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import type { ExploreMapProps } from '@/components/explore-map';
@@ -15,6 +15,31 @@ export type { ExploreMapProps } from '@/components/explore-map';
 
 const ROUTES_SRC = 'explore-routes';
 const RADIUS_SRC = 'explore-radius';
+
+type Basemap = 'outdoors' | 'satellite' | 'usgs';
+const BASEMAP_ORDER: Basemap[] = ['outdoors', 'satellite', 'usgs'];
+const BASEMAP_LABEL: Record<Basemap, string> = {
+  outdoors: 'Outdoors',
+  satellite: 'Satellite',
+  usgs: 'USGS Topo',
+};
+
+function basemapStyle(b: Basemap): mapboxgl.StyleSpecification | string {
+  if (b === 'outdoors') return 'mapbox://styles/mapbox/outdoors-v12';
+  if (b === 'satellite') return 'mapbox://styles/mapbox/satellite-streets-v12';
+  return {
+    version: 8,
+    sources: {
+      usgs: {
+        type: 'raster',
+        tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'USGS The National Map',
+      },
+    },
+    layers: [{ id: 'usgs', type: 'raster', source: 'usgs' }],
+  };
+}
 
 function routeCoords(r: ExploreRoute): [number, number][] {
   return (r.geometry?.coordinates ?? []).map((c: any) =>
@@ -35,7 +60,6 @@ function routesFC(routes: ExploreRoute[]): GeoJSON.FeatureCollection {
   };
 }
 
-// A 64-point polygon approximating a circle of `radiusMi` around `center`.
 function radiusFC(center: LngLat, radiusMi: number): GeoJSON.FeatureCollection {
   const km = radiusMi * 1.60934;
   const pts: [number, number][] = [];
@@ -51,15 +75,71 @@ function radiusFC(center: LngLat, radiusMi: number): GeoJSON.FeatureCollection {
   };
 }
 
+const lineWidth = (selectedId: string | null): any => [
+  'case',
+  ['==', ['get', 'id'], selectedId ?? ''],
+  6,
+  3,
+];
+const lineColor = (selectedId: string | null): any => [
+  'case',
+  ['==', ['get', 'id'], selectedId ?? ''],
+  '#EA580C',
+  '#7c3aed',
+];
+
 export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onMapClick }: ExploreMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const homeRef = useRef<mapboxgl.Marker | null>(null);
   const pinsRef = useRef<mapboxgl.Marker[]>([]);
   const loadedRef = useRef(false);
-  // Keep latest callbacks/data for the stable map-level click handler.
-  const onMapClickRef = useRef(onMapClick);
-  onMapClickRef.current = onMapClick;
+  const [basemap, setBasemap] = useState<Basemap>('outdoors');
+  const [tipOpen, setTipOpen] = useState(true);
+
+  // Latest values for stable callbacks / style.load re-adds.
+  const state = useRef({ center, radiusMi, routes, selectedId, onMapClick, onSelect });
+  state.current = { center, radiusMi, routes, selectedId, onMapClick, onSelect };
+
+  function addOverlays() {
+    const map = mapRef.current;
+    if (!map) return;
+    const { center: c, radiusMi: rad, routes: rs } = state.current;
+    if (!map.getSource(RADIUS_SRC)) {
+      map.addSource(RADIUS_SRC, { type: 'geojson', data: radiusFC(c, rad) });
+      map.addLayer({ id: 'radius-fill', type: 'fill', source: RADIUS_SRC, paint: { 'fill-color': '#3b82f6', 'fill-opacity': 0.08 } });
+      map.addLayer({ id: 'radius-line', type: 'line', source: RADIUS_SRC, paint: { 'line-color': '#3b82f6', 'line-opacity': 0.4, 'line-width': 1 } });
+    }
+    if (!map.getSource(ROUTES_SRC)) {
+      map.addSource(ROUTES_SRC, { type: 'geojson', data: routesFC(rs) });
+      map.addLayer({
+        id: 'routes-line',
+        type: 'line',
+        source: ROUTES_SRC,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-width': lineWidth(state.current.selectedId), 'line-color': lineColor(state.current.selectedId) },
+      });
+    }
+    loadedRef.current = true;
+    updatePins();
+  }
+
+  function updatePins() {
+    const map = mapRef.current;
+    if (!map) return;
+    pinsRef.current.forEach((m) => m.remove());
+    pinsRef.current = state.current.routes.map((r) => {
+      const el = document.createElement('div');
+      el.style.cssText =
+        `width:18px;height:18px;border-radius:50%;border:2px solid #fff;cursor:pointer;` +
+        `box-shadow:0 1px 3px rgba(0,0,0,.4);background:${r.id === state.current.selectedId ? '#EA580C' : '#7c3aed'}`;
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        state.current.onSelect(r.id);
+      });
+      return new mapboxgl.Marker({ element: el }).setLngLat([r.originLng, r.originLat]).addTo(map);
+    });
+  }
 
   // Init once.
   useEffect(() => {
@@ -67,45 +147,18 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
     mapboxgl.accessToken = MAPBOX_TOKEN;
     const map = new mapboxgl.Map({
       container: containerRef.current,
-      style: 'mapbox://styles/mapbox/outdoors-v12',
+      style: basemapStyle('outdoors'),
       center: [center.lng, center.lat],
       zoom: 10,
     });
     mapRef.current = map;
     homeRef.current = new mapboxgl.Marker({ color: '#1d4ed8' }).setLngLat([center.lng, center.lat]).addTo(map);
-
-    map.on('load', () => {
-      map.addSource(RADIUS_SRC, { type: 'geojson', data: radiusFC(center, radiusMi) });
-      map.addLayer({
-        id: 'radius-fill',
-        type: 'fill',
-        source: RADIUS_SRC,
-        paint: { 'fill-color': '#3b82f6', 'fill-opacity': 0.08 },
-      });
-      map.addLayer({
-        id: 'radius-line',
-        type: 'line',
-        source: RADIUS_SRC,
-        paint: { 'line-color': '#3b82f6', 'line-opacity': 0.4, 'line-width': 1 },
-      });
-
-      map.addSource(ROUTES_SRC, { type: 'geojson', data: routesFC(routes) });
-      map.addLayer({
-        id: 'routes-line',
-        type: 'line',
-        source: ROUTES_SRC,
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-width': ['case', ['==', ['get', 'id'], selectedId ?? ''], 6, 3],
-          'line-color': ['case', ['==', ['get', 'id'], selectedId ?? ''], '#EA580C', '#7c3aed'],
-        },
-      });
-      loadedRef.current = true;
-      updatePins();
+    map.on('load', addOverlays);
+    // After a basemap switch, mapbox fires style.load — re-add overlays.
+    map.on('style.load', () => {
+      if (mapRef.current && mapRef.current.isStyleLoaded()) addOverlays();
     });
-
-    map.on('click', (e) => onMapClickRef.current?.({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
-
+    map.on('click', (e) => state.current.onMapClick?.({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
     return () => {
       map.remove();
       mapRef.current = null;
@@ -114,24 +167,15 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function updatePins() {
+  // Switch basemap.
+  useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    pinsRef.current.forEach((m) => m.remove());
-    pinsRef.current = routes.map((r) => {
-      const el = document.createElement('div');
-      el.style.cssText =
-        `width:18px;height:18px;border-radius:50%;border:2px solid #fff;cursor:pointer;` +
-        `box-shadow:0 1px 3px rgba(0,0,0,.4);background:${r.id === selectedId ? '#EA580C' : '#7c3aed'}`;
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        onSelect(r.id);
-      });
-      return new mapboxgl.Marker({ element: el }).setLngLat([r.originLng, r.originLat]).addTo(map);
-    });
-  }
+    loadedRef.current = false;
+    map.setStyle(basemapStyle(basemap));
+  }, [basemap]);
 
-  // Recenter + move Home + redraw radius when center/radius changes.
+  // Recenter + radius.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -140,26 +184,52 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
     if (loadedRef.current) (map.getSource(RADIUS_SRC) as mapboxgl.GeoJSONSource)?.setData(radiusFC(center, radiusMi));
   }, [center, radiusMi]);
 
-  // Update route overlays + pins when routes/selection change.
+  // Routes / selection.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     (map.getSource(ROUTES_SRC) as mapboxgl.GeoJSONSource)?.setData(routesFC(routes));
-    map.setPaintProperty('routes-line', 'line-width', [
-      'case',
-      ['==', ['get', 'id'], selectedId ?? ''],
-      6,
-      3,
-    ]);
-    map.setPaintProperty('routes-line', 'line-color', [
-      'case',
-      ['==', ['get', 'id'], selectedId ?? ''],
-      '#EA580C',
-      '#7c3aed',
-    ]);
+    if (map.getLayer('routes-line')) {
+      map.setPaintProperty('routes-line', 'line-width', lineWidth(selectedId));
+      map.setPaintProperty('routes-line', 'line-color', lineColor(selectedId));
+    }
     updatePins();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routes, selectedId]);
 
-  return <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />;
+  const cycleBasemap = () => {
+    const next = BASEMAP_ORDER[(BASEMAP_ORDER.indexOf(basemap) + 1) % BASEMAP_ORDER.length];
+    setBasemap(next);
+    setTipOpen(false);
+  };
+
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
+      <div style={{ position: 'absolute', left: 16, bottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <button
+          onClick={cycleBasemap}
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 12,
+            border: '2px solid #fff',
+            cursor: 'pointer',
+            background: '#e7e2d4',
+            boxShadow: '0 2px 8px rgba(0,0,0,.3)',
+            fontSize: 11,
+            fontWeight: 700,
+            color: '#333',
+          }}
+          title="Switch basemap">
+          {BASEMAP_LABEL[basemap]}
+        </button>
+        {tipOpen && (
+          <span style={{ background: '#111', color: '#fff', padding: '8px 12px', borderRadius: 16, fontSize: 13, whiteSpace: 'nowrap' }}>
+            Try the new USGS Map!
+          </span>
+        )}
+      </div>
+    </div>
+  );
 }

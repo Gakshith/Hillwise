@@ -5,13 +5,14 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { CollectionsCarousel } from '@/components/collections-carousel';
 import { ExploreMap } from '@/components/explore-map';
 import { ExploreRouteCard } from '@/components/explore-route-card';
 import { FilterChips } from '@/components/filter-chips';
 import { Pagination } from '@/components/pagination';
 import { useTheme } from '@/hooks/use-theme';
 import { getCurrentLocation } from '@/lib/location';
-import { listPublicRoutes, type ExploreFilters } from '@/lib/explore';
+import { listCollectionsNearby, listPublicRoutes, type ExploreFilters } from '@/lib/explore';
 import type { LngLat } from '@/lib/types';
 
 const SF: LngLat = { lng: -122.4194, lat: 37.7749 };
@@ -24,6 +25,7 @@ export default function Explore() {
   const [filters, setFilters] = useState<ExploreFilters>({});
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tapTip, setTapTip] = useState(true);
 
   const onFilters = (next: { radiusMi: number; filters: ExploreFilters }) => {
     setRadiusMi(next.radiusMi);
@@ -41,6 +43,11 @@ export default function Explore() {
   });
 
   const routes = data?.items ?? [];
+
+  const { data: collections } = useQuery({
+    queryKey: ['collections', center],
+    queryFn: () => listCollectionsNearby(center),
+  });
 
   const panel = (
     <View style={[styles.panel, { backgroundColor: colors.backgroundElement }]}>
@@ -76,6 +83,7 @@ export default function Explore() {
             />
           ))
         )}
+        <CollectionsCarousel items={collections ?? []} />
       </ScrollView>
       {data && (
         <Pagination
@@ -100,8 +108,16 @@ export default function Explore() {
         onMapClick={(p) => {
           setCenter(p);
           setPage(0);
+          setTapTip(false);
         }}
       />
+      {tapTip && (
+        <View style={[styles.tapTip, { backgroundColor: colors.backgroundElement }]}>
+          <Text style={{ color: colors.text, fontSize: 13 }}>
+            Tip: Tap on the map to see routes starting from that location.
+          </Text>
+        </View>
+      )}
       {Platform.OS === 'web' && (
         <View style={styles.webTopBar}>
           <FilterChips
@@ -137,4 +153,16 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 22, fontWeight: '800' },
   list: { flex: 1 },
+  tapTip: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+    maxWidth: 420,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
 });
