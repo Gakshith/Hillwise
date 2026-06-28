@@ -40,6 +40,8 @@ function RootNavigator() {
         <Stack.Screen name="navigate" options={{ headerShown: false }} />
         <Stack.Screen name="saved-routes" options={{ headerShown: true, title: 'Saved routes' }} />
         <Stack.Screen name="completed-activities" options={{ headerShown: true, title: 'Activities' }} />
+        <Stack.Screen name="activity/finish" options={{ headerShown: true, title: 'Save ride' }} />
+        <Stack.Screen name="activity/[id]" options={{ headerShown: true, title: 'Activity' }} />
         <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
         <Stack.Screen name="help" options={{ headerShown: true, title: 'Help Guides' }} />
         <Stack.Screen name="support" options={{ headerShown: true, title: 'Support' }} />

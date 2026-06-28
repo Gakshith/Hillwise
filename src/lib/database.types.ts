@@ -14,6 +14,118 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          ride_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          ride_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          ride_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_comments_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "completed_rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      activity_likes: {
+        Row: {
+          created_at: string
+          ride_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ride_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ride_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_likes_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "completed_rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      completed_rides: {
+        Row: {
+          ascent_m: number
+          avg_speed_mps: number
+          created_at: string
+          descent_m: number
+          distance_m: number
+          duration_s: number
+          ended_at: string
+          geometry: Json
+          id: string
+          is_public: boolean
+          photos: string[]
+          started_at: string
+          title: string
+          user_id: string
+          vehicle: string
+        }
+        Insert: {
+          ascent_m: number
+          avg_speed_mps: number
+          created_at?: string
+          descent_m: number
+          distance_m: number
+          duration_s: number
+          ended_at: string
+          geometry: Json
+          id?: string
+          is_public?: boolean
+          photos?: string[]
+          started_at: string
+          title: string
+          user_id: string
+          vehicle: string
+        }
+        Update: {
+          ascent_m?: number
+          avg_speed_mps?: number
+          created_at?: string
+          descent_m?: number
+          distance_m?: number
+          duration_s?: number
+          ended_at?: string
+          geometry?: Json
+          id?: string
+          is_public?: boolean
+          photos?: string[]
+          started_at?: string
+          title?: string
+          user_id?: string
+          vehicle?: string
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string
