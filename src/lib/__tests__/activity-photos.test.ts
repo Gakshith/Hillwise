@@ -5,7 +5,7 @@ jest.mock('@/lib/supabase', () => ({
 }));
 
 // fetch(uri) -> blob
-global.fetch = jest.fn().mockResolvedValue({ blob: async () => ({ type: 'image/jpeg' }) }) as unknown as typeof fetch;
+globalThis.fetch = jest.fn().mockResolvedValue({ blob: async () => ({ type: 'image/jpeg' }) }) as unknown as typeof fetch;
 
 import { uploadActivityPhotos } from '@/lib/activity-photos';
 
