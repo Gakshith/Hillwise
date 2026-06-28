@@ -24,9 +24,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Plan',
+          title: 'Explore',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="navigate-outline" size={size} color={color} />
+            <Ionicons name="map-outline" size={size} color={color} />
           ),
         }}
       />
