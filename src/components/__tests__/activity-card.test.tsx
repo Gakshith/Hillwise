@@ -16,7 +16,7 @@ const ride = {
 
 const meta = {
   authorName: 'Jay Sul', avatarUrl: null, locationLabel: 'California, United States',
-  likeCount: 1, commentCount: 0, isOwn: false,
+  likeCount: 1, commentCount: 0, isOwn: false, liked: false, following: false,
 };
 
 describe('<ActivityCard />', () => {
