@@ -1,14 +1,13 @@
-// Activity detail: the full card plus every photo. Comments land in Phase 3.
+// Activity detail: the full card (with wired actions) plus every photo.
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { Image, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { ActivityCard } from '@/components/activity-card';
+import { ActivityCardLoader } from '@/components/activity-card-loader';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getActivity } from '@/lib/activities';
-import { loadActivityMeta } from '@/lib/activity-meta';
 import { useAuth } from '@/lib/auth';
 
 export default function ActivityDetail() {
@@ -22,11 +21,6 @@ export default function ActivityDetail() {
     queryFn: () => getActivity(id),
     enabled: !!id,
   });
-  const { data: meta } = useQuery({
-    queryKey: ['activity-meta', id],
-    queryFn: () => loadActivityMeta(ride!, viewerId),
-    enabled: !!ride,
-  });
 
   if (isLoading) return <Screen><Text style={{ color: colors.textSecondary }}>Loading…</Text></Screen>;
   if (!ride) return <Screen><Text style={{ color: colors.textSecondary }}>Activity not found.</Text></Screen>;
@@ -34,7 +28,7 @@ export default function ActivityDetail() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.body}>
-        {meta && <ActivityCard ride={ride} meta={meta} />}
+        <ActivityCardLoader ride={ride} viewerId={viewerId} showFollow={ride.user_id !== viewerId} />
         {ride.photos.slice(1).map((u) => (
           <Image key={u} source={{ uri: u }} style={styles.photo} />
         ))}
