@@ -37,6 +37,10 @@ function RootNavigator() {
           name="route/[id]/comments"
           options={{ headerShown: true, title: 'Comments' }}
         />
+        <Stack.Screen
+          name="plan"
+          options={{ headerShown: true, title: 'Plan a ride', presentation: 'card' }}
+        />
         <Stack.Screen name="navigate" options={{ headerShown: false }} />
         <Stack.Screen name="saved-routes" options={{ headerShown: true, title: 'Saved routes' }} />
         <Stack.Screen name="completed-activities" options={{ headerShown: true, title: 'Activities' }} />
