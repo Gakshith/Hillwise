@@ -9,8 +9,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { bucketColor } from '@/lib/route-summary';
-import { listSavedRoutes } from '@/lib/routes';
-import { savedRouteSummary } from '@/lib/saved-route-view';
+import { listBookmarkedRoutes, listSavedRoutes } from '@/lib/routes';
+import { savedRouteSummary, type SavedRoute } from '@/lib/saved-route-view';
 
 export default function SavedRoutesScreen() {
   const colors = useTheme();
@@ -22,6 +22,34 @@ export default function SavedRoutesScreen() {
     queryFn: () => listSavedRoutes(userId as string),
     enabled: !!userId,
   });
+
+  const { data: bookmarked } = useQuery({
+    queryKey: ['bookmarked-routes', userId],
+    queryFn: () => listBookmarkedRoutes(userId as string),
+    enabled: !!userId,
+  });
+
+  const renderRouteCard = (row: SavedRoute) => {
+    const s = savedRouteSummary(row);
+    return (
+      <Link key={row.id} href={{ pathname: '/route/[id]', params: { id: row.id } }} asChild>
+        <Pressable
+          style={({ pressed }) => [
+            styles.routeCard,
+            { backgroundColor: colors.backgroundElement },
+            pressed && { opacity: 0.7 },
+          ]}>
+          <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
+          <View style={styles.routeMeta}>
+            <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
+              <Text style={styles.pillText}>{s.bucket}</Text>
+            </View>
+            <Text style={{ color: colors.textSecondary }}>{s.stat}</Text>
+          </View>
+        </Pressable>
+      </Link>
+    );
+  };
 
   return (
     <Screen>
@@ -35,35 +63,23 @@ export default function SavedRoutesScreen() {
         </Text>
       )}
 
-      <View style={styles.list}>
-        {routes?.map((row) => {
-          const s = savedRouteSummary(row);
-          return (
-            <Link key={row.id} href={{ pathname: '/route/[id]', params: { id: row.id } }} asChild>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.routeCard,
-                  { backgroundColor: colors.backgroundElement },
-                  pressed && { opacity: 0.7 },
-                ]}>
-                <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
-                <View style={styles.routeMeta}>
-                  <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
-                    <Text style={styles.pillText}>{s.bucket}</Text>
-                  </View>
-                  <Text style={{ color: colors.textSecondary }}>{s.stat}</Text>
-                </View>
-              </Pressable>
-            </Link>
-          );
-        })}
-      </View>
+      <View style={styles.list}>{routes?.map(renderRouteCard)}</View>
+
+      {bookmarked && bookmarked.length > 0 && (
+        <>
+          <Text style={[styles.heading, styles.sectionGap, { color: colors.text }]}>
+            Saved from others
+          </Text>
+          <View style={styles.list}>{bookmarked.map(renderRouteCard)}</View>
+        </>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
+  sectionGap: { marginTop: Spacing.three },
   list: { gap: Spacing.two },
   routeCard: { borderRadius: 14, padding: Spacing.three, gap: Spacing.two },
   routeTitle: { fontSize: 16, fontWeight: '600' },
