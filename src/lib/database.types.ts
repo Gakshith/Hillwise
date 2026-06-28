@@ -265,6 +265,38 @@ export type Database = {
           },
         ]
       }
+      route_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          route_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          route_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          route_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "route_comments_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "saved_routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_rides: {
         Row: {
           created_at: string
@@ -291,6 +323,32 @@ export type Database = {
           },
         ]
       }
+      saved_route_bookmarks: {
+        Row: {
+          created_at: string
+          route_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          route_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          route_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_route_bookmarks_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "saved_routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_routes: {
         Row: {
           ascent_m: number
@@ -304,6 +362,7 @@ export type Database = {
           effort_score: number
           geometry: Json
           id: string
+          is_public: boolean
           origin_label: string
           origin_lat: number
           origin_lng: number
@@ -323,6 +382,7 @@ export type Database = {
           effort_score: number
           geometry: Json
           id?: string
+          is_public?: boolean
           origin_label: string
           origin_lat: number
           origin_lng: number
@@ -342,6 +402,7 @@ export type Database = {
           effort_score?: number
           geometry?: Json
           id?: string
+          is_public?: boolean
           origin_label?: string
           origin_lat?: number
           origin_lng?: number
@@ -550,4 +611,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

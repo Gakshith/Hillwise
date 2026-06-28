@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ElevationGraph } from '@/components/elevation-graph';
+import { RouteActions } from '@/components/route-actions';
 import { RouteLegend } from '@/components/route-legend';
 import { RouteMap } from '@/components/route-map';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,8 @@ export default function RouteDetail() {
           <ElevationGraph samples={profile} />
         </>
       )}
+
+      <RouteActions routeId={row.id} title={s.title} ownerId={row.user_id} />
 
       <Button
         label="Start"

@@ -53,3 +53,27 @@ export async function listSavedRoutes(userId: string): Promise<SavedRoute[]> {
   if (error) throw new Error(error.message);
   return (data ?? []) as SavedRoute[];
 }
+
+export async function setRouteShared(routeId: string): Promise<void> {
+  const { error } = await supabase
+    .from('saved_routes')
+    .update({ is_public: true })
+    .eq('id', routeId);
+  if (error) throw new Error(error.message);
+}
+
+export async function listBookmarkedRoutes(userId: string): Promise<SavedRoute[]> {
+  const { data, error } = await supabase
+    .from('saved_route_bookmarks')
+    .select('saved_routes(*)')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  // PostgREST types the to-one embed as an array; at runtime it's a single
+  // object. Normalize both shapes to a flat SavedRoute[].
+  return (data ?? []).flatMap((row) => {
+    const embed = (row as unknown as { saved_routes: SavedRoute | SavedRoute[] | null }).saved_routes;
+    if (!embed) return [];
+    return Array.isArray(embed) ? embed : [embed];
+  });
+}

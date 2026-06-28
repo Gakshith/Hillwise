@@ -30,8 +30,12 @@ function RootNavigator() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
-          name="route/[id]"
+          name="route/[id]/index"
           options={{ headerShown: true, title: 'Route', presentation: 'card' }}
+        />
+        <Stack.Screen
+          name="route/[id]/comments"
+          options={{ headerShown: true, title: 'Comments' }}
         />
         <Stack.Screen name="navigate" options={{ headerShown: false }} />
         <Stack.Screen name="saved-routes" options={{ headerShown: true, title: 'Saved routes' }} />
