@@ -1,15 +1,25 @@
-// Completed activities — the rider's finished rides.
+// Completed activities — the rider's finished rides, as activity cards.
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { ActivityCard } from '@/components/activity-card';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { listMyActivities } from '@/lib/activities';
+import { type CompletedRide, listMyActivities } from '@/lib/activities';
+import { loadActivityMeta } from '@/lib/activity-meta';
 import { useAuth } from '@/lib/auth';
-import { metersToFeet, metersToMiles } from '@/lib/units';
+
+function ActivityCardLoader({ ride, viewerId }: { ride: CompletedRide; viewerId: string }) {
+  const { data: meta } = useQuery({
+    queryKey: ['activity-meta', ride.id],
+    queryFn: () => loadActivityMeta(ride, viewerId),
+  });
+  if (!meta) return null;
+  return <ActivityCard ride={ride} meta={meta} onPress={() => router.push(`/activity/${ride.id}`)} />;
+}
 
 export default function CompletedActivities() {
   const colors = useTheme();
@@ -39,17 +49,7 @@ export default function CompletedActivities() {
       )}
 
       <View style={styles.list}>
-        {rides?.map((r) => (
-          <Link key={r.id} href={`/activity/${r.id}`} asChild>
-            <Pressable style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>{r.title}</Text>
-              <Text style={{ color: colors.textSecondary }}>
-                {metersToMiles(r.distance_m).toFixed(1)} mi · {Math.round(r.duration_s / 60)} min ·{' '}
-                {Math.round(metersToFeet(r.ascent_m))} ft climb
-              </Text>
-            </Pressable>
-          </Link>
-        ))}
+        {userId && rides?.map((r) => <ActivityCardLoader key={r.id} ride={r} viewerId={userId} />)}
       </View>
     </Screen>
   );
@@ -60,7 +60,5 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: Spacing.two, marginTop: Spacing.four, paddingHorizontal: Spacing.three },
   title: { fontSize: 18, fontWeight: '600' },
   body: { fontSize: 14, textAlign: 'center' },
-  list: { gap: Spacing.two, marginTop: Spacing.three },
-  card: { borderRadius: 14, padding: Spacing.three, gap: 4 },
-  cardTitle: { fontSize: 16, fontWeight: '600' },
+  list: { gap: Spacing.three, marginTop: Spacing.three },
 });
