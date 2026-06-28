@@ -1,6 +1,8 @@
 // Resolves the display metadata for an activity card: author, a lazily
 // reverse-geocoded location label, and like/comment counts.
 import type { CompletedRide } from '@/lib/activities';
+import { isActivityLiked } from '@/lib/activity-likes';
+import { getFollowStats } from '@/lib/follows';
 import { reverseGeocode } from '@/lib/mapbox';
 import { getMyProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
@@ -13,6 +15,8 @@ export type ActivityMeta = {
   likeCount: number;
   commentCount: number;
   isOwn: boolean;
+  liked: boolean;
+  following: boolean;
 };
 
 async function countFor(table: 'activity_likes' | 'activity_comments', rideId: string): Promise<number> {
@@ -44,12 +48,20 @@ export async function loadActivityMeta(ride: CompletedRide, viewerId: string): P
     countFor('activity_comments', ride.id),
   ]);
 
+  const isOwn = ride.user_id === viewerId;
+  const [liked, following] = await Promise.all([
+    isActivityLiked(viewerId, ride.id),
+    isOwn ? Promise.resolve(false) : getFollowStats(ride.user_id).then((s) => s.isFollowing),
+  ]);
+
   return {
     authorName,
     avatarUrl: profile?.avatarUrl ?? null,
     locationLabel,
     likeCount,
     commentCount,
-    isOwn: ride.user_id === viewerId,
+    isOwn,
+    liked,
+    following,
   };
 }
