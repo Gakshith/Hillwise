@@ -7,6 +7,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import { ExploreMap } from '@/components/explore-map';
 import { ExploreRouteCard } from '@/components/explore-route-card';
+import { FilterChips } from '@/components/filter-chips';
 import { Pagination } from '@/components/pagination';
 import { useTheme } from '@/hooks/use-theme';
 import { getCurrentLocation } from '@/lib/location';
@@ -19,10 +20,16 @@ const PAGE_SIZE = 12;
 export default function Explore() {
   const colors = useTheme();
   const [center, setCenter] = useState<LngLat>(SF);
-  const [radiusMi] = useState(19);
-  const [filters] = useState<ExploreFilters>({});
+  const [radiusMi, setRadiusMi] = useState(19);
+  const [filters, setFilters] = useState<ExploreFilters>({});
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const onFilters = (next: { radiusMi: number; filters: ExploreFilters }) => {
+    setRadiusMi(next.radiusMi);
+    setFilters(next.filters);
+    setPage(0);
+  };
 
   useEffect(() => {
     getCurrentLocation().then((p) => p && setCenter(p));
@@ -37,12 +44,15 @@ export default function Explore() {
 
   const panel = (
     <View style={[styles.panel, { backgroundColor: colors.backgroundElement }]}>
-      <View style={styles.panelHead}>
-        <Text style={[styles.title, { color: colors.text }]}>Routes</Text>
-        <Pressable onPress={() => router.push('/plan')}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>+ Plan New</Text>
-        </Pressable>
-      </View>
+      <Text style={[styles.title, { color: colors.text }]}>Routes</Text>
+      {Platform.OS !== 'web' && (
+        <FilterChips
+          radiusMi={radiusMi}
+          filters={filters}
+          onChange={onFilters}
+          onPlanNew={() => router.push('/plan')}
+        />
+      )}
       <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
         {data
           ? `${data.total === 0 ? 0 : page * PAGE_SIZE + 1}-${Math.min(
@@ -92,6 +102,16 @@ export default function Explore() {
           setPage(0);
         }}
       />
+      {Platform.OS === 'web' && (
+        <View style={styles.webTopBar}>
+          <FilterChips
+            radiusMi={radiusMi}
+            filters={filters}
+            onChange={onFilters}
+            onPlanNew={() => router.push('/plan')}
+          />
+        </View>
+      )}
       {Platform.OS === 'web' ? (
         <View style={styles.webPanelWrap}>{panel}</View>
       ) : (
@@ -103,8 +123,9 @@ export default function Explore() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  webPanelWrap: { position: 'absolute', top: 16, left: 16, bottom: 16, width: 380 },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '55%' },
+  webTopBar: { position: 'absolute', top: 12, left: 16, right: 16 },
+  webPanelWrap: { position: 'absolute', top: 68, left: 16, bottom: 16, width: 380 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '60%' },
   panel: {
     flex: 1,
     borderRadius: 16,
@@ -114,7 +135,6 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 4 },
   },
-  panelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 22, fontWeight: '800' },
   list: { flex: 1 },
 });
