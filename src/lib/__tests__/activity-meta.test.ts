@@ -4,6 +4,8 @@ jest.mock('@/lib/profile', () => ({
 jest.mock('@/lib/mapbox', () => ({
   reverseGeocode: jest.fn().mockResolvedValue({ label: 'California, United States', lng: 0, lat: 0 }),
 }));
+jest.mock('@/lib/activity-likes', () => ({ isActivityLiked: jest.fn().mockResolvedValue(true) }));
+jest.mock('@/lib/follows', () => ({ getFollowStats: jest.fn().mockResolvedValue({ followers: 2, following: 1, isFollowing: true }) }));
 jest.mock('@/lib/supabase', () => {
   const eq = jest.fn().mockResolvedValue({ count: 3, error: null });
   const select = jest.fn(() => ({ eq }));
@@ -27,5 +29,7 @@ describe('loadActivityMeta', () => {
     expect(meta.likeCount).toBe(3);
     expect(meta.commentCount).toBe(3);
     expect(meta.isOwn).toBe(true);
+    expect(meta.liked).toBe(true);
+    expect(meta.following).toBe(false); // own activity → following is false
   });
 });
