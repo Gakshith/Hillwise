@@ -59,6 +59,7 @@ export default function FinishActivity() {
   }
 
   const coords = recorded.track.points.map((p) => ({ lng: p.lng, lat: p.lat }));
+  const tooShort = recorded.track.points.length < 2;
 
   const addPhotos = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ allowsMultipleSelection: true, quality: 0.7 });
@@ -96,7 +97,15 @@ export default function FinishActivity() {
           </ScrollView>
         )}
 
-        <Button label={save.isPending ? 'Saving…' : 'Save activity'} onPress={() => save.mutate()} />
+        {tooShort && (
+          <Text style={{ color: colors.textSecondary }}>
+            Not enough GPS data to save — ride a bit further with location enabled.
+          </Text>
+        )}
+        <Button
+          label={save.isPending ? 'Saving…' : 'Save activity'}
+          onPress={() => !tooShort && save.mutate()}
+        />
         <Button
           label="Discard"
           variant="secondary"
