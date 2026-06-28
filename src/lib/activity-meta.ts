@@ -49,8 +49,10 @@ export async function loadActivityMeta(ride: CompletedRide, viewerId: string): P
   ]);
 
   const isOwn = ride.user_id === viewerId;
-  const liked = await isActivityLiked(viewerId, ride.id);
-  const following = isOwn ? false : (await getFollowStats(ride.user_id)).isFollowing;
+  const [liked, following] = await Promise.all([
+    isActivityLiked(viewerId, ride.id),
+    isOwn ? Promise.resolve(false) : getFollowStats(ride.user_id).then((s) => s.isFollowing),
+  ]);
 
   return {
     authorName,
