@@ -39,7 +39,7 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="plan"
-          options={{ headerShown: true, title: 'Plan a ride', presentation: 'card' }}
+          options={{ headerShown: false, presentation: 'card' }}
         />
         <Stack.Screen name="navigate" options={{ headerShown: false }} />
         <Stack.Screen name="saved-routes" options={{ headerShown: true, title: 'Saved routes' }} />
