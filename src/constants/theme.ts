@@ -19,6 +19,7 @@ export const Colors = {
     accent: '#EA580C', // energetic orange
     accentText: '#FFFFFF',
     border: '#E4E7DE',
+    danger: '#DC2626', // destructive actions (delete account, etc.)
   },
   dark: {
     text: '#F4F6F1',
@@ -29,6 +30,7 @@ export const Colors = {
     accent: '#F97316', // brighter orange for dark surfaces
     accentText: '#FFFFFF',
     border: 'rgba(255,255,255,0.08)',
+    danger: '#F87171', // destructive actions on dark surfaces
   },
 } as const;
 

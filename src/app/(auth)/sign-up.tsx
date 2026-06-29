@@ -126,6 +126,12 @@ export default function SignUp() {
           Sign in
         </Link>
       </View>
+
+      <Text style={[styles.legal, { color: colors.textSecondary }]}>
+        By signing up you agree to our{' '}
+        <Link href="/terms" style={{ color: colors.accent }}>Terms</Link> and{' '}
+        <Link href="/privacy" style={{ color: colors.accent }}>Privacy Policy</Link>.
+      </Text>
     </Screen>
   );
 }
@@ -136,4 +142,5 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 16 },
   banner: { fontSize: 13, fontStyle: 'italic' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.two },
+  legal: { fontSize: 12, textAlign: 'center', marginTop: Spacing.three, lineHeight: 18 },
 });
