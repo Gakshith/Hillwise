@@ -18,6 +18,7 @@ const MY_CONTENT: Item[] = [
   { label: 'Profile', icon: 'person-outline', href: '/profile' },
   { label: 'Saved routes', icon: 'bookmark-outline', href: '/saved-routes' },
   { label: 'Completed activities', icon: 'trophy-outline', href: '/completed-activities' },
+  { label: 'Your stats', icon: 'stats-chart-outline', href: '/stats' },
 ];
 const SETTINGS: Item[] = [
   { label: 'Account Settings', icon: 'settings-outline', href: '/settings' },
