@@ -38,6 +38,8 @@ export async function createCompletedRide(input: CreateRideInput): Promise<strin
   };
   const { data, error } = await supabase.from('completed_rides').insert(row).select('id').single();
   if (error) throw error;
+  // Roll the new ride into any joined challenges (best-effort; never blocks saving).
+  void supabase.rpc('recompute_challenge_progress', { p_user: input.userId });
   return (data as { id: string }).id;
 }
 

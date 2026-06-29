@@ -7,7 +7,8 @@ jest.mock('@/lib/supabase', () => {
   const insertSelect = jest.fn(() => ({ single }));
   const insert = jest.fn(() => ({ select: insertSelect }));
   const from = jest.fn(() => ({ insert }));
-  return { supabase: { from }, __mocks: { from, insert } };
+  const rpc = jest.fn().mockResolvedValue({ data: null, error: null });
+  return { supabase: { from, rpc }, __mocks: { from, insert, rpc } };
 });
 
 import { createCompletedRide } from '@/lib/activities';

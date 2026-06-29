@@ -72,6 +72,92 @@ export type Database = {
           },
         ]
       }
+      challenge_participants: {
+        Row: {
+          challenge_id: string
+          completed_at: string | null
+          joined_at: string
+          progress: number
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          completed_at?: string | null
+          joined_at?: string
+          progress?: number
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string | null
+          joined_at?: string
+          progress?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string
+          id: string
+          starts_at: string
+          target: number
+          title: string
+          type: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at: string
+          id?: string
+          starts_at: string
+          target: number
+          title: string
+          type: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string
+          id?: string
+          starts_at?: string
+          target?: number
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_routes: {
         Row: {
           collection_id: string
@@ -691,7 +777,9 @@ export type Database = {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
       }
+      join_challenge: { Args: { p_challenge: string }; Returns: undefined }
       join_ride: { Args: { p_ride_id: string }; Returns: string }
+      leave_challenge: { Args: { p_challenge: string }; Returns: undefined }
       leave_ride: { Args: { p_ride_id: string }; Returns: undefined }
       list_my_threads: {
         Args: never
@@ -710,6 +798,10 @@ export type Database = {
       }
       post_system_message: {
         Args: { p_body: string; p_ride_id: string }
+        Returns: undefined
+      }
+      recompute_challenge_progress: {
+        Args: { p_user: string }
         Returns: undefined
       }
       remove_member: {
