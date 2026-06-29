@@ -18,6 +18,10 @@ const row: SavedRoute = {
   geometry: { coordinates: [], distanceM: 4506, durationS: 1000 },
   profile: null,
   is_public: false,
+  completed_count: 0,
+  rating: null,
+  rating_count: 0,
+  surface: null,
   created_at: '2026-06-23T00:00:00Z',
 };
 
