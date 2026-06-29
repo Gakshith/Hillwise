@@ -1,230 +1,171 @@
-// Plan screen: enter origin + destination, pick a vehicle, and get routes ranked
-// by hilliness with an expandable elevation graph + map. Signed-in riders can save
-// a route. Falls back to demo routes when no Mapbox token is configured.
-
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+// Explore: full-bleed map with a floating Routes panel (web) / bottom sheet (mobile),
+// listing public routes near the user's location. The A→B planner lives at /plan.
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { ElevationGraph } from '@/components/elevation-graph';
-import { RouteCard } from '@/components/route-card';
-import { RouteMap } from '@/components/route-map';
-import { RouteLegend } from '@/components/route-legend';
-import { PlaceField } from '@/components/place-field';
-import { Button } from '@/components/ui/button';
-import { Screen } from '@/components/ui/screen';
-import { VehiclePicker } from '@/components/vehicle-picker';
-import { Spacing } from '@/constants/theme';
+import { CollectionsCarousel } from '@/components/collections-carousel';
+import { ExploreMap } from '@/components/explore-map';
+import { ExploreRouteCard } from '@/components/explore-route-card';
+import { FilterChips } from '@/components/filter-chips';
+import { Pagination } from '@/components/pagination';
 import { useTheme } from '@/hooks/use-theme';
-import { useAuth } from '@/lib/auth';
-import { setActiveRoute } from '@/lib/active-route';
-import { demoPlan } from '@/lib/demo';
 import { getCurrentLocation } from '@/lib/location';
-import { geocode, isMapboxConfigured, reverseGeocode, type GeocodeResult } from '@/lib/mapbox';
-import { planRoutes } from '@/lib/planner';
-import { saveRoute } from '@/lib/routes';
-import type { LngLat, PlannedRoute, Vehicle } from '@/lib/types';
+import { listCollectionsNearby, listPublicRoutes, type ExploreFilters } from '@/lib/explore';
+import type { LngLat } from '@/lib/types';
 
-function notify(title: string, message: string) {
-  if (Platform.OS === 'web') {
-    window.alert(`${title}\n\n${message}`);
-  } else {
-    Alert.alert(title, message);
-  }
-}
+const SF: LngLat = { lng: -122.4194, lat: 37.7749 };
+const PAGE_SIZE = 12;
 
-export default function Plan() {
+export default function Explore() {
   const colors = useTheme();
-  const { session } = useAuth();
-  const queryClient = useQueryClient();
+  // Tab screens don't get viewport height on web, collapsing this full-bleed flex
+  // layout to 0. Pin an explicit height so the map + panels size correctly.
+  const { height: winH } = useWindowDimensions();
+  const [center, setCenter] = useState<LngLat>(SF);
+  const [radiusMi, setRadiusMi] = useState(19);
+  const [filters, setFilters] = useState<ExploreFilters>({});
+  const [page, setPage] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tapTip, setTapTip] = useState(true);
 
-  const [origin, setOrigin] = useState('');
-  const [dest, setDest] = useState('');
-  const [originSel, setOriginSel] = useState<GeocodeResult | null>(null);
-  const [destSel, setDestSel] = useState<GeocodeResult | null>(null);
-  const [vehicle, setVehicle] = useState<Vehicle>('bike');
-  const [routes, setRoutes] = useState<PlannedRoute[]>([]);
-  const [endpoints, setEndpoints] = useState<{ o: GeocodeResult; d: GeocodeResult } | null>(null);
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const [savedIdx, setSavedIdx] = useState<Set<number>>(new Set());
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [userLoc, setUserLoc] = useState<LngLat | null>(null);
+  const onFilters = (next: { radiusMi: number; filters: ExploreFilters }) => {
+    setRadiusMi(next.radiusMi);
+    setFilters(next.filters);
+    setPage(0);
+  };
 
-  // Ask for the rider's location once so suggestions are biased to nearby places.
   useEffect(() => {
-    getCurrentLocation().then(setUserLoc);
+    getCurrentLocation().then((p) => p && setCenter(p));
   }, []);
 
-  const searchPlaces = useCallback(
-    (q: string) => geocode(q, { proximity: userLoc ?? undefined }),
-    [userLoc],
-  );
-
-  const saveMutation = useMutation({
-    mutationFn: (route: PlannedRoute) => {
-      if (!session?.user || !endpoints) throw new Error('Cannot save this route.');
-      return saveRoute(session.user.id, {
-        origin: endpoints.o,
-        dest: endpoints.d,
-        vehicle,
-        route,
-      });
-    },
-    onSuccess: (_data, route) => {
-      setSavedIdx((prev) => new Set(prev).add(routes.indexOf(route)));
-      queryClient.invalidateQueries({ queryKey: ['saved-routes'] });
-    },
-    onError: (err) => notify('Could not save', (err as Error).message),
+  const { data } = useQuery({
+    queryKey: ['explore', center, radiusMi, filters, page],
+    queryFn: () => listPublicRoutes({ near: center, radiusMi, filters, page, pageSize: PAGE_SIZE }),
   });
 
-  async function onFindRoutes() {
-    setLoading(true);
-    setExpanded(null);
-    setSavedIdx(new Set());
-    setSearched(true);
-    setRoutes([]);
-    try {
-      if (isMapboxConfigured) {
-        // Prefer an explicitly chosen suggestion; otherwise geocode the typed text
-        // (location-biased, same as the suggestions).
-        const o = originSel ?? (await searchPlaces(origin))[0];
-        const d = destSel ?? (await searchPlaces(dest))[0];
-        if (!o || !d) {
-          notify('Not found', 'Could not find one of those places. Try again.');
-          return;
-        }
-        setEndpoints({ o, d });
-        setRoutes(await planRoutes(o, d, vehicle));
-      } else {
-        setEndpoints(null);
-        setRoutes(demoPlan(vehicle));
-      }
-    } catch (err) {
-      notify('Something went wrong', (err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const routes = data?.items ?? [];
 
-  const canSave = !!session?.user && !!endpoints;
+  const { data: collections } = useQuery({
+    queryKey: ['collections', center],
+    queryFn: () => listCollectionsNearby(center),
+  });
 
-  async function onUseMyLocation() {
-    const p = await getCurrentLocation();
-    if (!p) {
-      notify('Location unavailable', 'Allow location access to use this.');
-      return;
-    }
-    const g = await reverseGeocode(p);
-    if (g) {
-      setOrigin(g.label);
-      setOriginSel(g);
-    }
-  }
+  const panel = (
+    <View style={[styles.panel, { backgroundColor: colors.backgroundElement }]}>
+      <Text style={[styles.title, { color: colors.text }]}>Routes</Text>
+      {Platform.OS !== 'web' && (
+        <FilterChips
+          radiusMi={radiusMi}
+          filters={filters}
+          onChange={onFilters}
+          onPlanNew={() => router.push('/plan')}
+        />
+      )}
+      <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+        {data
+          ? `${data.total === 0 ? 0 : page * PAGE_SIZE + 1}-${Math.min(
+              data.total,
+              (page + 1) * PAGE_SIZE,
+            )} of ${data.total}+ routes`
+          : '…'}
+      </Text>
+      <ScrollView style={styles.list} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
+        {routes.length === 0 ? (
+          <Text style={{ color: colors.textSecondary, padding: 16 }}>
+            No routes nearby. Try a wider radius or tap “Plan New”.
+          </Text>
+        ) : (
+          routes.map((r) => (
+            <ExploreRouteCard
+              key={r.id}
+              route={r}
+              onHover={setSelectedId}
+              onPress={() => router.push(`/route/${r.id}`)}
+            />
+          ))
+        )}
+        <CollectionsCarousel items={collections ?? []} />
+      </ScrollView>
+      {data && (
+        <Pagination
+          current={page}
+          total={data.total}
+          pageSize={PAGE_SIZE}
+          pageCount={data.pageCount}
+          onChange={setPage}
+        />
+      )}
+    </View>
+  );
 
   return (
-    <Screen>
-      <Text style={[styles.heading, { color: colors.text }]}>Plan a ride</Text>
-      <Text style={[styles.caption, { color: colors.textSecondary }]}>
-        Find the least-hilly way from A to B.
-      </Text>
-
-      {!isMapboxConfigured && (
-        <Text style={[styles.banner, { color: colors.textSecondary }]}>
-          Demo mode — set EXPO_PUBLIC_MAPBOX_TOKEN in .env for real routes.
-        </Text>
-      )}
-
-      <PlaceField
-        label="From"
-        value={origin}
-        onChangeText={(t) => {
-          setOrigin(t);
-          setOriginSel(null);
+    <View style={[styles.fill, Platform.OS === 'web' && { height: winH }]}>
+      <ExploreMap
+        center={center}
+        radiusMi={radiusMi}
+        routes={routes}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onMapClick={(p) => {
+          setCenter(p);
+          setPage(0);
+          setTapTip(false);
         }}
-        onSelect={setOriginSel}
-        search={searchPlaces}
-        placeholder="Start address or place"
-        onUseMyLocation={onUseMyLocation}
       />
-      <PlaceField
-        label="To"
-        value={dest}
-        onChangeText={(t) => {
-          setDest(t);
-          setDestSel(null);
-        }}
-        onSelect={setDestSel}
-        search={searchPlaces}
-        placeholder="Destination"
-      />
-
-      <VehiclePicker value={vehicle} onChange={setVehicle} />
-
-      <Button label="Find routes" onPress={onFindRoutes} loading={loading} />
-
-      {routes.length > 0 && endpoints && (
-        <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
-          {endpoints.o.label} → {endpoints.d.label}
-        </Text>
+      {tapTip && (
+        <View style={[styles.tapTip, { backgroundColor: colors.backgroundElement }]}>
+          <Text style={{ color: colors.text, fontSize: 13 }}>
+            Tip: Tap on the map to see routes starting from that location.
+          </Text>
+        </View>
       )}
-
-      {routes.length > 0 && (
-        <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
-          {routes.length} routes · easiest first
-        </Text>
+      {Platform.OS === 'web' && (
+        <View style={styles.webTopBar}>
+          <FilterChips
+            radiusMi={radiusMi}
+            filters={filters}
+            onChange={onFilters}
+            onPlanNew={() => router.push('/plan')}
+          />
+        </View>
       )}
-
-      {searched && !loading && routes.length === 0 && (
-        <Text style={[styles.resultsLabel, { color: colors.textSecondary }]}>
-          No routes found. Try different places.
-        </Text>
+      {Platform.OS === 'web' ? (
+        <View style={styles.webPanelWrap}>{panel}</View>
+      ) : (
+        <View style={styles.sheet}>{panel}</View>
       )}
-
-      <View style={styles.list}>
-        {routes.map((route, i) => (
-          <View key={i} style={styles.routeBlock}>
-            <RouteCard
-              route={route}
-              rank={i + 1}
-              onPress={() => setExpanded(expanded === i ? null : i)}
-            />
-            {expanded === i && (
-              <>
-                <RouteMap coordinates={route.geometry.coordinates} profile={route.profile} />
-                <RouteLegend />
-                <ElevationGraph samples={route.profile} />
-                <Button
-                  label="Start"
-                  onPress={() => {
-                    setActiveRoute(route);
-                    router.push('/navigate');
-                  }}
-                />
-                {canSave && (
-                  <Button
-                    label={savedIdx.has(i) ? 'Saved ✓' : 'Save route'}
-                    variant="secondary"
-                    disabled={savedIdx.has(i) || saveMutation.isPending}
-                    loading={saveMutation.isPending}
-                    onPress={() => saveMutation.mutate(route)}
-                  />
-                )}
-              </>
-            )}
-          </View>
-        ))}
-      </View>
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 28, fontWeight: '700' },
-  caption: { fontSize: 14 },
-  banner: { fontSize: 13, fontStyle: 'italic' },
-  resultsLabel: { fontSize: 13, marginTop: Spacing.two },
-  list: { gap: Spacing.three },
-  routeBlock: { gap: Spacing.two },
+  fill: { flex: 1 },
+  webTopBar: { position: 'absolute', top: 12, left: 16, right: 16 },
+  webPanelWrap: { position: 'absolute', top: 68, left: 16, bottom: 16, width: 380 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '60%' },
+  panel: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  title: { fontSize: 22, fontWeight: '800' },
+  list: { flex: 1 },
+  tapTip: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+    maxWidth: 420,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
 });
