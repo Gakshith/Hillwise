@@ -8,12 +8,15 @@ export type MyProfile = {
   avatarUrl: string | null;
   bio: string | null;
   defaultVehicle: string;
+  homeLabel: string | null;
+  homeLng: number | null;
+  homeLat: number | null;
 };
 
 export async function getMyProfile(userId: string): Promise<MyProfile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, full_name, avatar_url, bio, default_vehicle')
+    .select('id, username, full_name, avatar_url, bio, default_vehicle, home_label, home_lng, home_lat')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw error;
@@ -21,6 +24,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
   return {
     id: data.id, username: data.username, fullName: data.full_name,
     avatarUrl: data.avatar_url, bio: data.bio, defaultVehicle: data.default_vehicle,
+    homeLabel: data.home_label, homeLng: data.home_lng, homeLat: data.home_lat,
   };
 }
 
@@ -29,6 +33,9 @@ export type ProfileUpdate = {
   username?: string | null;
   bio?: string | null;
   defaultVehicle?: string;
+  homeLabel?: string | null;
+  homeLng?: number | null;
+  homeLat?: number | null;
 };
 
 export async function updateProfile(userId: string, patch: ProfileUpdate): Promise<void> {
@@ -37,6 +44,9 @@ export async function updateProfile(userId: string, patch: ProfileUpdate): Promi
   if (patch.username !== undefined) row.username = patch.username;
   if (patch.bio !== undefined) row.bio = patch.bio;
   if (patch.defaultVehicle !== undefined) row.default_vehicle = patch.defaultVehicle;
+  if (patch.homeLabel !== undefined) row.home_label = patch.homeLabel;
+  if (patch.homeLng !== undefined) row.home_lng = patch.homeLng;
+  if (patch.homeLat !== undefined) row.home_lat = patch.homeLat;
   const { error } = await supabase.from('profiles').update(row).eq('id', userId);
   if (error) {
     if ((error as { code?: string }).code === '23505' || /duplicate|unique/i.test(error.message)) {
