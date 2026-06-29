@@ -47,6 +47,8 @@ function RootNavigator() {
         <Stack.Screen name="stats" options={{ headerShown: true, title: 'Your Stats' }} />
         <Stack.Screen name="challenges" options={{ headerShown: true, title: 'Challenges' }} />
         <Stack.Screen name="challenge/[id]" options={{ headerShown: true, title: 'Challenge' }} />
+        <Stack.Screen name="segments" options={{ headerShown: true, title: 'Segments' }} />
+        <Stack.Screen name="segment/[id]" options={{ headerShown: true, title: 'Segment' }} />
         <Stack.Screen name="activity/finish" options={{ headerShown: true, title: 'Save ride' }} />
         <Stack.Screen name="activity/[id]/index" options={{ headerShown: true, title: 'Activity' }} />
         <Stack.Screen name="activity/[id]/comments" options={{ headerShown: true, title: 'Comments' }} />

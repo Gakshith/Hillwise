@@ -724,6 +724,105 @@ export type Database = {
         }
         Relationships: []
       }
+      segment_efforts: {
+        Row: {
+          completed_ride_id: string
+          elapsed_s: number
+          id: string
+          recorded_at: string
+          segment_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_ride_id: string
+          elapsed_s: number
+          id?: string
+          recorded_at?: string
+          segment_id: string
+          user_id: string
+        }
+        Update: {
+          completed_ride_id?: string
+          elapsed_s?: number
+          id?: string
+          recorded_at?: string
+          segment_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "segment_efforts_completed_ride_id_fkey"
+            columns: ["completed_ride_id"]
+            isOneToOne: false
+            referencedRelation: "completed_rides"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "segment_efforts_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "segments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "segment_efforts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      segments: {
+        Row: {
+          ascent_m: number
+          created_at: string
+          created_by: string | null
+          distance_m: number
+          end_lat: number
+          end_lng: number
+          id: string
+          name: string
+          points: Json
+          start_lat: number
+          start_lng: number
+        }
+        Insert: {
+          ascent_m: number
+          created_at?: string
+          created_by?: string | null
+          distance_m: number
+          end_lat: number
+          end_lng: number
+          id?: string
+          name: string
+          points: Json
+          start_lat: number
+          start_lng: number
+        }
+        Update: {
+          ascent_m?: number
+          created_at?: string
+          created_by?: string | null
+          distance_m?: number
+          end_lat?: number
+          end_lng?: number
+          id?: string
+          name?: string
+          points?: Json
+          start_lat?: number
+          start_lng?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "segments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -807,6 +906,15 @@ export type Database = {
       remove_member: {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
+      }
+      segment_leaderboard: {
+        Args: { p_segment: string }
+        Returns: {
+          avatar_url: string
+          best_s: number
+          full_name: string
+          user_id: string
+        }[]
       }
     }
     Enums: {
