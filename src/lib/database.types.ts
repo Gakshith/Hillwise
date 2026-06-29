@@ -72,6 +72,69 @@ export type Database = {
           },
         ]
       }
+      collection_routes: {
+        Row: {
+          collection_id: string
+          position: number
+          route_id: string
+        }
+        Insert: {
+          collection_id: string
+          position?: number
+          route_id: string
+        }
+        Update: {
+          collection_id?: string
+          position?: number
+          route_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_routes_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_routes_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "saved_routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collections: {
+        Row: {
+          center_lat: number | null
+          center_lng: number | null
+          cover_url: string | null
+          created_at: string
+          id: string
+          subtitle: string | null
+          title: string
+        }
+        Insert: {
+          center_lat?: number | null
+          center_lng?: number | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          subtitle?: string | null
+          title: string
+        }
+        Update: {
+          center_lat?: number | null
+          center_lng?: number | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          subtitle?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       completed_rides: {
         Row: {
           ascent_m: number
@@ -235,7 +298,13 @@ export type Database = {
           created_at: string
           default_vehicle: string
           full_name: string | null
+          home_label: string | null
+          home_lat: number | null
+          home_lng: number | null
           id: string
+          notify_messages: boolean
+          notify_rides: boolean
+          notify_social: boolean
           updated_at: string
           username: string | null
         }
@@ -245,7 +314,13 @@ export type Database = {
           created_at?: string
           default_vehicle?: string
           full_name?: string | null
+          home_label?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
           id: string
+          notify_messages?: boolean
+          notify_rides?: boolean
+          notify_social?: boolean
           updated_at?: string
           username?: string | null
         }
@@ -255,9 +330,36 @@ export type Database = {
           created_at?: string
           default_vehicle?: string
           full_name?: string | null
+          home_label?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
           id?: string
+          notify_messages?: boolean
+          notify_rides?: boolean
+          notify_social?: boolean
           updated_at?: string
           username?: string | null
+        }
+        Relationships: []
+      }
+      push_tokens: {
+        Row: {
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -464,6 +566,7 @@ export type Database = {
       saved_routes: {
         Row: {
           ascent_m: number
+          completed_count: number
           created_at: string
           descent_m: number
           dest_label: string
@@ -479,11 +582,15 @@ export type Database = {
           origin_lat: number
           origin_lng: number
           profile: Json | null
+          rating: number | null
+          rating_count: number
+          surface: string | null
           user_id: string
           vehicle: string
         }
         Insert: {
           ascent_m: number
+          completed_count?: number
           created_at?: string
           descent_m: number
           dest_label: string
@@ -499,11 +606,15 @@ export type Database = {
           origin_lat: number
           origin_lng: number
           profile?: Json | null
+          rating?: number | null
+          rating_count?: number
+          surface?: string | null
           user_id: string
           vehicle: string
         }
         Update: {
           ascent_m?: number
+          completed_count?: number
           created_at?: string
           descent_m?: number
           dest_label?: string
@@ -519,6 +630,9 @@ export type Database = {
           origin_lat?: number
           origin_lng?: number
           profile?: Json | null
+          rating?: number | null
+          rating_count?: number
+          surface?: string | null
           user_id?: string
           vehicle?: string
         }
@@ -723,3 +837,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

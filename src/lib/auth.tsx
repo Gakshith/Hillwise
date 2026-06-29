@@ -6,6 +6,7 @@ import * as Linking from 'expo-linking';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { listenForNotificationTaps, registerPushToken } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 // Native only: when the app opens from an email-confirmation / magic link, exchange
@@ -41,11 +42,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       setSession(data.session);
       setInitializing(false);
+      if (data.session) void registerPushToken(data.session.user.id);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      if (event === 'SIGNED_IN' && next) void registerPushToken(next.user.id);
     });
+
+    // Route a tapped notification to the screen named in its data.url.
+    const tapSub = listenForNotificationTaps();
 
     // Complete auth from a deep link (native email confirmation).
     const linkSub = Linking.addEventListener('url', ({ url }) => {
@@ -59,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       mounted = false;
       sub.subscription.unsubscribe();
       linkSub.remove();
+      tapSub.remove();
     };
   }, []);
 
