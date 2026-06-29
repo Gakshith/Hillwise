@@ -672,6 +672,17 @@ export type Database = {
         Args: { p_other: string; p_ride_id: string }
         Returns: string
       }
+      get_rider_stats: {
+        Args: { p_period?: string; p_user: string }
+        Returns: {
+          ascent_m: number
+          distance_m: number
+          duration_s: number
+          pr_ascent_m: number
+          pr_distance_m: number
+          ride_count: number
+        }[]
+      }
       is_ride_host: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
