@@ -7,14 +7,19 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { PlaceField } from '@/components/place-field';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
+import { getCurrentLocation } from '@/lib/location';
+import { geocode, reverseGeocode } from '@/lib/mapbox';
 import { getMyProfile, updateProfile, uploadAvatar } from '@/lib/profile';
 import type { Vehicle } from '@/lib/types';
+
+type HomePlace = { label: string; lng: number; lat: number };
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
@@ -38,6 +43,8 @@ export default function EditProfile() {
   const [bio, setBio] = useState('');
   const [vehicle, setVehicle] = useState<Vehicle>('bike');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [home, setHome] = useState<HomePlace | null>(null);
+  const [homeText, setHomeText] = useState('');
   const [saving, setSaving] = useState(false);
 
   // Prefill once the profile loads.
@@ -48,6 +55,10 @@ export default function EditProfile() {
     setBio(profile.bio ?? '');
     setVehicle((profile.defaultVehicle as Vehicle) || 'bike');
     setAvatarUrl(profile.avatarUrl);
+    setHomeText(profile.homeLabel ?? '');
+    if (profile.homeLabel != null && profile.homeLng != null && profile.homeLat != null) {
+      setHome({ label: profile.homeLabel, lng: profile.homeLng, lat: profile.homeLat });
+    }
   }, [profile]);
 
   async function onChangePhoto() {
@@ -81,6 +92,9 @@ export default function EditProfile() {
         username: username.trim() || null,
         bio: bio.trim() || null,
         defaultVehicle: vehicle,
+        homeLabel: home?.label ?? null,
+        homeLng: home?.lng ?? null,
+        homeLat: home?.lat ?? null,
       });
       queryClient.invalidateQueries({ queryKey: ['my-profile', userId] });
       router.back();
@@ -120,6 +134,30 @@ export default function EditProfile() {
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>Default vehicle</Text>
       <VehiclePicker value={vehicle} onChange={setVehicle} />
+
+      <PlaceField
+        label="Home address"
+        value={homeText}
+        onChangeText={(t) => {
+          setHomeText(t);
+          setHome(null);
+        }}
+        onSelect={(p) => {
+          setHome(p);
+          setHomeText(p.label);
+        }}
+        search={(q) => geocode(q)}
+        placeholder="Set your home for quick routing"
+        onUseMyLocation={async () => {
+          const loc = await getCurrentLocation();
+          if (!loc) return;
+          const g = await reverseGeocode(loc);
+          if (g) {
+            setHome(g);
+            setHomeText(g.label);
+          }
+        }}
+      />
 
       <Button label="Save" onPress={onSave} loading={saving} />
     </Screen>
