@@ -6,7 +6,9 @@ jest.mock('@/lib/supabase', () => {
   const single = jest.fn().mockResolvedValue({ data: { id: 'act1' }, error: null });
   const insertSelect = jest.fn(() => ({ single }));
   const insert = jest.fn(() => ({ select: insertSelect }));
-  const from = jest.fn(() => ({ insert }));
+  // from-level select (used by recordSegmentEfforts): resolve to no segments.
+  const select = jest.fn().mockResolvedValue({ data: [], error: null });
+  const from = jest.fn(() => ({ insert, select }));
   const rpc = jest.fn().mockResolvedValue({ data: null, error: null });
   return { supabase: { from, rpc }, __mocks: { from, insert, rpc } };
 });

@@ -20,6 +20,7 @@ const MY_CONTENT: Item[] = [
   { label: 'Completed activities', icon: 'trophy-outline', href: '/completed-activities' },
   { label: 'Your stats', icon: 'stats-chart-outline', href: '/stats' },
   { label: 'Challenges', icon: 'ribbon-outline', href: '/challenges' },
+  { label: 'Segments', icon: 'trending-up-outline', href: '/segments' },
 ];
 const SETTINGS: Item[] = [
   { label: 'Account Settings', icon: 'settings-outline', href: '/settings' },

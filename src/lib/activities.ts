@@ -2,6 +2,7 @@
 import { uploadActivityPhotos } from '@/lib/activity-photos';
 import type { Database } from '@/lib/database.types';
 import type { RecordedTrack, RideStats } from '@/lib/ride-stats';
+import { recordSegmentEfforts } from '@/lib/segments';
 import { supabase } from '@/lib/supabase';
 import type { Vehicle } from '@/lib/types';
 
@@ -38,9 +39,12 @@ export async function createCompletedRide(input: CreateRideInput): Promise<strin
   };
   const { data, error } = await supabase.from('completed_rides').insert(row).select('id').single();
   if (error) throw error;
+  const rideId = (data as { id: string }).id;
   // Roll the new ride into any joined challenges (best-effort; never blocks saving).
   void supabase.rpc('recompute_challenge_progress', { p_user: input.userId });
-  return (data as { id: string }).id;
+  // Record segment efforts now — the timed track only exists here, not in storage.
+  void recordSegmentEfforts(input.userId, rideId, input.track.points);
+  return rideId;
 }
 
 export async function listMyActivities(userId: string): Promise<CompletedRide[]> {
