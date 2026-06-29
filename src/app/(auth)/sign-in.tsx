@@ -5,6 +5,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { AppleButton } from '@/components/ui/apple-button';
 import { Button } from '@/components/ui/button';
 import { GoogleButton } from '@/components/ui/google-button';
 import { OrDivider } from '@/components/ui/or-divider';
@@ -12,6 +13,7 @@ import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isAppleSignInSupported, signInWithApple } from '@/lib/apple';
 import { signInWithGoogle } from '@/lib/oauth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -30,6 +32,7 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
 
   async function handleSignIn() {
     if (!email || !password) {
@@ -49,6 +52,13 @@ export default function SignIn() {
     if (error) notify('Could not sign in with Google', error);
   }
 
+  async function handleApple() {
+    setAppleLoading(true);
+    const { error } = await signInWithApple();
+    setAppleLoading(false);
+    if (error) notify('Could not sign in with Apple', error);
+  }
+
   return (
     <Screen scroll={false} center>
       <View style={styles.header}>
@@ -65,6 +75,7 @@ export default function SignIn() {
       )}
 
       <GoogleButton onPress={handleGoogle} loading={googleLoading} />
+      {isAppleSignInSupported && <AppleButton onPress={handleApple} loading={appleLoading} />}
       <OrDivider />
 
       <TextField

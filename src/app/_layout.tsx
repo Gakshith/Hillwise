@@ -56,6 +56,10 @@ function RootNavigator() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+
+      {/* Legal — reachable whether or not the user is signed in (linked from sign-up). */}
+      <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy Policy' }} />
+      <Stack.Screen name="terms" options={{ headerShown: true, title: 'Terms of Service' }} />
     </Stack>
   );
 }

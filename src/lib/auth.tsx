@@ -24,6 +24,8 @@ type AuthContextValue = {
   /** True until the initial session has been loaded from storage. */
   initializing: boolean;
   signOut: () => Promise<void>;
+  /** Permanently delete the account (server-side), then sign out. */
+  deleteAccount: () => Promise<{ error: string | null }>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -66,6 +68,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       initializing,
       signOut: async () => {
         await supabase.auth.signOut();
+      },
+      deleteAccount: async () => {
+        const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+        if (error) return { error: error.message };
+        await supabase.auth.signOut();
+        return { error: null };
       },
     }),
     [session, initializing],

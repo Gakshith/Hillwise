@@ -1,6 +1,7 @@
-// Account Settings — edit profile, account info, appearance note, sign out.
+// Account Settings — edit profile, account info, legal links, delete account, sign out.
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -8,9 +9,41 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 
+// Cross-platform confirm dialog (RN Alert is a no-op on web).
+function confirmDestructive(title: string, message: string, confirmLabel: string): Promise<boolean> {
+  if (Platform.OS === 'web') {
+    return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+  }
+  return new Promise((resolve) => {
+    Alert.alert(title, message, [
+      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+      { text: confirmLabel, style: 'destructive', onPress: () => resolve(true) },
+    ]);
+  });
+}
+
 export default function Settings() {
   const colors = useTheme();
-  const { session, signOut } = useAuth();
+  const { session, signOut, deleteAccount } = useAuth();
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    const ok = await confirmDestructive(
+      'Delete account',
+      'This permanently deletes your account and all your routes, rides, messages, and activities. This cannot be undone.',
+      'Delete',
+    );
+    if (!ok) return;
+    setDeleting(true);
+    const { error } = await deleteAccount();
+    setDeleting(false);
+    if (error) {
+      const msg = `Could not delete your account: ${error}`;
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert('Delete failed', msg);
+    }
+    // On success the auth listener clears the session and the root layout swaps to auth.
+  }
 
   return (
     <Screen>
@@ -28,7 +61,27 @@ export default function Settings() {
         <Text style={[styles.value, { color: colors.text }]}>Follows your device theme</Text>
       </View>
 
+      <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+        <Text style={[styles.label, { color: colors.textSecondary }]}>Legal</Text>
+        <Pressable onPress={() => router.push('/privacy')}>
+          <Text style={[styles.link, { color: colors.accent }]}>Privacy Policy</Text>
+        </Pressable>
+        <Pressable onPress={() => router.push('/terms')}>
+          <Text style={[styles.link, { color: colors.accent }]}>Terms of Service</Text>
+        </Pressable>
+      </View>
+
       <Button label="Log out" variant="secondary" onPress={signOut} />
+
+      <Pressable
+        accessibilityRole="button"
+        disabled={deleting}
+        onPress={handleDelete}
+        style={({ pressed }) => [styles.delete, pressed && { opacity: 0.6 }, deleting && { opacity: 0.5 }]}>
+        <Text style={[styles.deleteLabel, { color: colors.danger }]}>
+          {deleting ? 'Deleting…' : 'Delete account'}
+        </Text>
+      </Pressable>
     </Screen>
   );
 }
@@ -38,4 +91,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 14, padding: Spacing.three, gap: Spacing.one },
   label: { fontSize: 13 },
   value: { fontSize: 16, fontWeight: '600' },
+  link: { fontSize: 16, fontWeight: '600', paddingVertical: 2 },
+  delete: { height: 50, alignItems: 'center', justifyContent: 'center' },
+  deleteLabel: { fontSize: 16, fontWeight: '600' },
 });
