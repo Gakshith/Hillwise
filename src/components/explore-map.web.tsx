@@ -93,7 +93,7 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const homeRef = useRef<mapboxgl.Marker | null>(null);
   const pinsRef = useRef<mapboxgl.Marker[]>([]);
-  const loadedRef = useRef(false);
+  const [ready, setReady] = useState(false);
   const [basemap, setBasemap] = useState<Basemap>('outdoors');
   const [tipOpen, setTipOpen] = useState(true);
 
@@ -120,8 +120,8 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
         paint: { 'line-width': lineWidth(state.current.selectedId), 'line-color': lineColor(state.current.selectedId) },
       });
     }
-    loadedRef.current = true;
     updatePins();
+    setReady(true);
   }
 
   function updatePins() {
@@ -162,32 +162,37 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
     return () => {
       map.remove();
       mapRef.current = null;
-      loadedRef.current = false;
+      setReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch basemap.
+  // Switch basemap only when it actually changes from what's applied (the map inits
+  // with 'outdoors'; this also no-ops React StrictMode's double-invoke on mount).
+  const appliedBasemap = useRef<Basemap>('outdoors');
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    loadedRef.current = false;
+    if (!map || basemap === appliedBasemap.current) return;
+    appliedBasemap.current = basemap;
+    setReady(false);
     map.setStyle(basemapStyle(basemap));
   }, [basemap]);
 
-  // Recenter + radius.
+  // Recenter + radius + keep the GL canvas sized to its container.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    map.resize();
     map.easeTo({ center: [center.lng, center.lat], duration: 400 });
     homeRef.current?.setLngLat([center.lng, center.lat]);
-    if (loadedRef.current) (map.getSource(RADIUS_SRC) as mapboxgl.GeoJSONSource)?.setData(radiusFC(center, radiusMi));
-  }, [center, radiusMi]);
+    if (ready) (map.getSource(RADIUS_SRC) as mapboxgl.GeoJSONSource)?.setData(radiusFC(center, radiusMi));
+  }, [center, radiusMi, ready]);
 
-  // Routes / selection.
+  // Routes / selection. Re-runs when the map becomes ready (so pins/lines apply even
+  // if routes arrived before the style finished loading).
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
+    if (!map || !ready) return;
     (map.getSource(ROUTES_SRC) as mapboxgl.GeoJSONSource)?.setData(routesFC(routes));
     if (map.getLayer('routes-line')) {
       map.setPaintProperty('routes-line', 'line-width', lineWidth(selectedId));
@@ -195,7 +200,7 @@ export function ExploreMap({ center, radiusMi, routes, selectedId, onSelect, onM
     }
     updatePins();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routes, selectedId]);
+  }, [routes, selectedId, ready]);
 
   const cycleBasemap = () => {
     const next = BASEMAP_ORDER[(BASEMAP_ORDER.indexOf(basemap) + 1) % BASEMAP_ORDER.length];

@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { CollectionsCarousel } from '@/components/collections-carousel';
 import { ExploreMap } from '@/components/explore-map';
@@ -20,6 +20,9 @@ const PAGE_SIZE = 12;
 
 export default function Explore() {
   const colors = useTheme();
+  // Tab screens don't get viewport height on web, collapsing this full-bleed flex
+  // layout to 0. Pin an explicit height so the map + panels size correctly.
+  const { height: winH } = useWindowDimensions();
   const [center, setCenter] = useState<LngLat>(SF);
   const [radiusMi, setRadiusMi] = useState(19);
   const [filters, setFilters] = useState<ExploreFilters>({});
@@ -98,7 +101,7 @@ export default function Explore() {
   );
 
   return (
-    <View style={styles.fill}>
+    <View style={[styles.fill, Platform.OS === 'web' && { height: winH }]}>
       <ExploreMap
         center={center}
         radiusMi={radiusMi}
