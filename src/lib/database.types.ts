@@ -293,6 +293,88 @@ export type Database = {
         }
         Relationships: []
       }
+      live_ride_members: {
+        Row: {
+          heading: number | null
+          is_live: boolean
+          lat: number
+          lng: number
+          ride_id: string
+          speed_mps: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          heading?: number | null
+          is_live?: boolean
+          lat: number
+          lng: number
+          ride_id: string
+          speed_mps?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          heading?: number | null
+          is_live?: boolean
+          lat?: number
+          lng?: number
+          ride_id?: string
+          speed_mps?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_ride_members_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_ride_sessions: {
+        Row: {
+          ended_at: string | null
+          no_drop: boolean
+          regroup_lat: number | null
+          regroup_lng: number | null
+          ride_id: string
+          spectator_token: string
+          started_at: string
+          started_by: string
+        }
+        Insert: {
+          ended_at?: string | null
+          no_drop?: boolean
+          regroup_lat?: number | null
+          regroup_lng?: number | null
+          ride_id: string
+          spectator_token?: string
+          started_at?: string
+          started_by: string
+        }
+        Update: {
+          ended_at?: string | null
+          no_drop?: boolean
+          regroup_lat?: number | null
+          regroup_lng?: number | null
+          ride_id?: string
+          spectator_token?: string
+          started_at?: string
+          started_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_ride_sessions_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: true
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_threads: {
         Row: {
           created_at: string
@@ -868,6 +950,10 @@ export type Database = {
           ride_count: number
         }[]
       }
+      is_active_ride_member: {
+        Args: { p_ride: string; p_uid: string }
+        Returns: boolean
+      }
       is_ride_host: {
         Args: { p_ride_id: string; p_uid: string }
         Returns: boolean
@@ -893,6 +979,19 @@ export type Database = {
           ride_id: string
           ride_title: string
           thread_id: string
+        }[]
+      }
+      peloton_spectator_view: {
+        Args: { p_token: string }
+        Returns: {
+          heading: number
+          is_live: boolean
+          lat: number
+          lng: number
+          ride_id: string
+          speed_mps: number
+          updated_at: string
+          user_id: string
         }[]
       }
       post_system_message: {
@@ -1048,4 +1147,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
