@@ -42,11 +42,22 @@ alter table public.live_ride_members  enable row level security;
 -- Sessions: members read; initiator/host write.
 create policy lrs_select on public.live_ride_sessions for select
   using (public.is_active_ride_member(ride_id, auth.uid()));
+drop policy if exists lrs_insert on public.live_ride_sessions;
 create policy lrs_insert on public.live_ride_sessions for insert to authenticated
-  with check (public.is_active_ride_member(ride_id, auth.uid()));
+  with check (
+    started_by = auth.uid()
+    and public.is_active_ride_member(ride_id, auth.uid())
+  );
+drop policy if exists lrs_update on public.live_ride_sessions;
 create policy lrs_update on public.live_ride_sessions for update to authenticated
-  using (public.is_active_ride_member(ride_id, auth.uid()))
-  with check (public.is_active_ride_member(ride_id, auth.uid()));
+  using (
+    started_by = auth.uid()
+    or exists (select 1 from public.rides r where r.id = ride_id and r.host_id = auth.uid())
+  )
+  with check (
+    started_by = auth.uid()
+    or exists (select 1 from public.rides r where r.id = ride_id and r.host_id = auth.uid())
+  );
 
 -- Members: ride members read; a user writes only their own row.
 create policy lrm_select on public.live_ride_members for select
