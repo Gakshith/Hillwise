@@ -54,3 +54,8 @@ test('sub-hour duration renders minutes only', () => {
   const m = buildCardModel({ ...base, durationS: 2460 }, mapUrlFor); // 41m
   expect(m.stats.find((s) => s.label === 'Time')!.value).toBe('41m');
 });
+
+test('duration never renders 60m at the hour boundary', () => {
+  const m = buildCardModel({ ...base, durationS: 3599 }, mapUrlFor); // 59m 59s
+  expect(m.stats.find((s) => s.label === 'Time')!.value).toBe('59m');
+});
