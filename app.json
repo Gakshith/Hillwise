@@ -45,7 +45,8 @@
         {
           "locationWhenInUsePermission": "HillWise uses your location to suggest nearby places and show your position while riding."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
