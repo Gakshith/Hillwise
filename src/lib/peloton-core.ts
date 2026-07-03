@@ -36,7 +36,8 @@ export function projectOntoRoute(
     const mPerDegLng = mPerDegLat * Math.cos((((y0 + y1) / 2) * Math.PI) / 180);
     const ax = (x1 - x0) * mPerDegLng, ay = (y1 - y0) * mPerDegLat;
     const px = (lng - x0) * mPerDegLng, py = (lat - y0) * mPerDegLat;
-    const len2 = ax * ax + ay * ay || 1;
+    const len2 = ax * ax + ay * ay;
+    if (len2 === 0) continue; // ponytail: skip zero-length (duplicate coord) segments
     const t = Math.max(0, Math.min(1, (px * ax + py * ay) / len2));
     const offx = px - t * ax, offy = py - t * ay;
     const off = Math.hypot(offx, offy);

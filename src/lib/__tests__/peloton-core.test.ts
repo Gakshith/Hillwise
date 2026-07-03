@@ -61,3 +61,11 @@ test('staleness thresholds', () => {
   expect(staleness(0, 20_000)).toBe('stale');
   expect(staleness(0, 70_000)).toBe('gone');
 });
+
+test('projectOntoRoute ignores zero-length (duplicate) segments', () => {
+  // Duplicate point mid-route must not corrupt the cumulative distance.
+  const dup: [number, number][] = [[0, 0], [0, 0], [0, 0.01], [0, 0.02]];
+  const { alongM } = projectOntoRoute(0, 0.01, dup);
+  expect(alongM).toBeGreaterThan(1000);
+  expect(alongM).toBeLessThan(1200);
+});
