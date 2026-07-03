@@ -17,14 +17,15 @@ export async function shareCardImage(ref: RefObject<View | null>): Promise<void>
     const a = document.createElement('a');
     a.href = dataUrl;
     a.download = 'hillwise-ride.png';
+    document.body.appendChild(a); // Firefox ignores click() on detached anchors
     a.click();
+    document.body.removeChild(a);
     return;
   }
 
   const { captureRef } = await import('react-native-view-shot');
   const Sharing = await import('expo-sharing');
+  if (!(await Sharing.isAvailableAsync())) return; // check before writing the tmp capture file
   const uri = await captureRef(ref, { format: 'png', quality: 1 });
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, { mimeType: 'image/png' });
-  }
+  await Sharing.shareAsync(uri, { mimeType: 'image/png' });
 }
