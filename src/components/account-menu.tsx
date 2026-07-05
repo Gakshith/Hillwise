@@ -19,6 +19,7 @@ const MY_CONTENT: Item[] = [
   { label: 'Saved routes', icon: 'bookmark-outline', href: '/saved-routes' },
   { label: 'Completed activities', icon: 'trophy-outline', href: '/completed-activities' },
   { label: 'Your stats', icon: 'stats-chart-outline', href: '/stats' },
+  { label: 'Leaderboard', icon: 'podium-outline', href: '/leaderboard' },
   { label: 'Challenges', icon: 'ribbon-outline', href: '/challenges' },
   { label: 'Segments', icon: 'trending-up-outline', href: '/segments' },
 ];

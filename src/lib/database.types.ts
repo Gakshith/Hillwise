@@ -935,6 +935,17 @@ export type Database = {
           is_following: boolean
         }[]
       }
+      friends_leaderboard: {
+        Args: { p_end: string; p_start: string }
+        Returns: {
+          ascent_m: number
+          avatar_url: string
+          distance_m: number
+          name: string
+          rides: number
+          user_id: string
+        }[]
+      }
       get_or_create_dm: {
         Args: { p_other: string; p_ride_id: string }
         Returns: string
@@ -1164,3 +1175,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
