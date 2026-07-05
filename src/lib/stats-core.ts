@@ -26,6 +26,6 @@ export function weekStreak(rideDates: string[], now: Date = new Date()): number 
 export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
   const h = Math.floor(total / 3600);
-  const m = Math.round((total % 3600) / 60);
+  const m = Math.floor((total % 3600) / 60); // floor: never show "60m"
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }

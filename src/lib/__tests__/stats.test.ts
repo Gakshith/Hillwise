@@ -33,3 +33,7 @@ test('formatDuration renders h/m', () => {
   expect(formatDuration(90 * 60)).toBe('1h 30m');
   expect(formatDuration(45 * 60)).toBe('45m');
 });
+
+test('formatDuration never shows 60m at hour boundary', () => {
+  expect(formatDuration(3599)).toBe('59m');
+});
