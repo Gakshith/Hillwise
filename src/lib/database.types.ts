@@ -1006,6 +1006,23 @@ export type Database = {
         Args: { p_ride_id: string; p_user_id: string }
         Returns: undefined
       }
+      ride_invite_view: {
+        Args: { p_ride: string }
+        Returns: {
+          ascent_m: number
+          capacity: number
+          distance_m: number
+          end_at: string
+          going_count: number
+          host_avatar: string
+          host_name: string
+          meet_label: string
+          start_at: string
+          status: string
+          title: string
+          vehicle: string
+        }[]
+      }
       segment_leaderboard: {
         Args: { p_segment: string }
         Returns: {

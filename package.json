@@ -20,11 +20,13 @@
     "expo-location": "~56.0.18",
     "expo-notifications": "~56.0.18",
     "expo-router": "~56.2.11",
+    "expo-sharing": "~56.0.19",
     "expo-splash-screen": "~56.0.10",
     "expo-status-bar": "~56.0.4",
     "expo-symbols": "~56.0.6",
     "expo-system-ui": "~56.0.5",
     "expo-web-browser": "~56.0.5",
+    "html-to-image": "^1.11.13",
     "jest-expo": "~56.0.5",
     "mapbox-gl": "^3.25.0",
     "react": "19.2.3",
@@ -36,6 +38,7 @@
     "react-native-screens": "4.25.2",
     "react-native-svg": "15.15.4",
     "react-native-url-polyfill": "^3.0.0",
+    "react-native-view-shot": "5.1.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.8.3",
     "upng-js": "^2.1.0"
@@ -68,6 +71,13 @@
     },
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@supabase/.*|@rnmapbox/.*))"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/.worktrees/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.worktrees/"
     ]
   },
   "private": true
