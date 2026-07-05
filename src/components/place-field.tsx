@@ -36,7 +36,11 @@ export function PlaceField({
   const [open, setOpen] = useState(false);
   const [noMatch, setNoMatch] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [focused, setFocused] = useState(false);
   const skipNext = useRef(false);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(blurTimer.current), []);
 
   async function handleUseMyLocation() {
     if (!onUseMyLocation || locating) return;
@@ -96,6 +100,14 @@ export function PlaceField({
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onFocus={() => {
+          clearTimeout(blurTimer.current);
+          setFocused(true);
+        }}
+        // Delay so a tap on a suggestion row registers before the dropdown hides.
+        onBlur={() => {
+          blurTimer.current = setTimeout(() => setFocused(false), 150);
+        }}
         placeholder={placeholder}
         placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
@@ -115,7 +127,7 @@ export function PlaceField({
           </Text>
         </Pressable>
       )}
-      {open && (suggestions.length > 0 || noMatch) && (
+      {focused && open && (suggestions.length > 0 || noMatch) && (
         <View style={[styles.dropdown, { backgroundColor: colors.backgroundElement }]}>
           {noMatch ? (
             <Text style={[styles.row, { color: colors.textSecondary }]}>No matches</Text>
