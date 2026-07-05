@@ -2,18 +2,23 @@
 import { useMutation } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { RouteMap } from '@/components/route-map';
+import { ShareCard } from '@/components/share-card';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { createCompletedRide } from '@/lib/activities';
 import { useAuth } from '@/lib/auth';
+import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { clearRecordedRide, getRecordedRide } from '@/lib/recorded-ride';
 import { rideStats } from '@/lib/ride-stats';
+import { buildCardModel } from '@/lib/share-card-core';
+import { shareCardImage } from '@/lib/share-image';
+import { staticMapUrl } from '@/lib/static-map';
 import { metersToFeet, metersToMiles } from '@/lib/units';
 
 export default function FinishActivity() {
@@ -23,6 +28,7 @@ export default function FinishActivity() {
   const recorded = getRecordedRide();
   const [title, setTitle] = useState('Bike ride');
   const [photoUris, setPhotoUris] = useState<string[]>([]);
+  const cardRef = useRef<View>(null);
 
   const stats = useMemo(() => (recorded ? rideStats(recorded.track) : null), [recorded]);
 
@@ -60,6 +66,21 @@ export default function FinishActivity() {
 
   const coords = recorded.track.points.map((p) => ({ lng: p.lng, lat: p.lat }));
   const tooShort = recorded.track.points.length < 2;
+  const startedAt = new Date(Date.now() - stats.durationS * 1000).toISOString();
+  const cardModel = buildCardModel(
+    {
+      title,
+      startedAt,
+      distanceM: stats.distanceM,
+      durationS: stats.durationS,
+      ascentM: stats.ascentM,
+      avgSpeedMps: stats.avgSpeedMps,
+      coords,
+      riderName: null,
+      riderUsername: null,
+    },
+    (c) => staticMapUrl(c, { token: MAPBOX_TOKEN, width: 360, height: 426, style: 'mapbox/dark-v11' }),
+  );
 
   const addPhotos = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ allowsMultipleSelection: true, quality: 0.7 });
@@ -106,6 +127,7 @@ export default function FinishActivity() {
           label={save.isPending ? 'Saving…' : 'Save activity'}
           onPress={() => !tooShort && save.mutate()}
         />
+        <Button label="Share" variant="secondary" onPress={() => void shareCardImage(cardRef)} />
         <Button
           label="Discard"
           variant="secondary"
@@ -115,6 +137,10 @@ export default function FinishActivity() {
           }}
         />
       </ScrollView>
+      {/* Offscreen share card (captured on demand) */}
+      <View style={{ position: 'absolute', left: -9999, top: 0 }} pointerEvents="none">
+        <ShareCard ref={cardRef} model={cardModel} />
+      </View>
     </Screen>
   );
 }
