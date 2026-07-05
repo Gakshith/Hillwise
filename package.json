@@ -71,6 +71,13 @@
     },
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@supabase/.*|@rnmapbox/.*))"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/.worktrees/"
+    ],
+    "modulePathIgnorePatterns": [
+      "/.worktrees/"
     ]
   },
   "private": true
