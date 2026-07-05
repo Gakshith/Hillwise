@@ -1,5 +1,5 @@
 import {
-  projectOntoRoute, computeGaps, detectDrops, suggestRegroup, staleness,
+  projectOntoRoute, computeGaps, detectDrops, suggestRegroup, staleness, formatGap,
   type LivePos,
 } from '@/lib/peloton-core';
 
@@ -60,6 +60,14 @@ test('staleness thresholds', () => {
   expect(staleness(1000, 1000)).toBe('live');
   expect(staleness(0, 20_000)).toBe('stale');
   expect(staleness(0, 70_000)).toBe('gone');
+});
+
+test('formatGap: 0 → "Front", sub-km → "+Xm", km → "+X.X km"', () => {
+  expect(formatGap(0)).toBe('Front');
+  expect(formatGap(120)).toBe('+120 m');
+  expect(formatGap(820)).toBe('+820 m');
+  expect(formatGap(1000)).toBe('+1.0 km');
+  expect(formatGap(2100)).toBe('+2.1 km');
 });
 
 test('projectOntoRoute ignores zero-length (duplicate) segments', () => {

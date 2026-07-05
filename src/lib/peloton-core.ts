@@ -103,3 +103,10 @@ export function staleness(updatedAt: number, now: number): RiderStatus {
   if (age > STALE_MS) return 'stale';
   return 'live';
 }
+
+/** "+0.8 km" / "+120 m" / "Front" — used for rider gap labels on the live map. */
+export function formatGap(m: number): string {
+  if (m === 0) return 'Front';
+  if (m >= 1000) return `+${(m / 1000).toFixed(1)} km`;
+  return `+${Math.round(m)} m`;
+}
