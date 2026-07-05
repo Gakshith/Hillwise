@@ -3,6 +3,7 @@
 // Web: mapbox-gl interactive overlay (live.web.tsx is not split — Platform.select handles it inline).
 // Native: static map placeholder until EAS dev build lands.
 
+import * as Linking from 'expo-linking';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, Pressable, Share, Alert } from 'react-native';
@@ -10,8 +11,7 @@ import { Platform, StyleSheet, Text, View, Pressable, Share, Alert } from 'react
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { usePeloton } from '@/hooks/use-peloton';
-import { staleness, type LivePos } from '@/lib/peloton-core';
-import { formatGap } from '@/lib/peloton-core';
+import { formatGap, staleness } from '@/lib/peloton-core';
 import { isMapboxConfigured, MAPBOX_TOKEN } from '@/lib/mapbox';
 import { useQuery } from '@tanstack/react-query';
 import { getRide, getRideMembers } from '@/lib/rides';
@@ -131,8 +131,8 @@ export default function LiveScreen() {
         await copyToClipboard(url);
       }
     } else {
-      // Native: use RN Share with a deep link.
-      const url = `hillwise://watch/${token}`;
+      // Native: same pattern as ride-actions — createURL resolves per platform/build.
+      const url = Linking.createURL(`/watch/${token}`);
       await Share.share({ message: `Track us live: ${url}`, url });
     }
   }

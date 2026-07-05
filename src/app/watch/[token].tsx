@@ -27,6 +27,7 @@ export default function SpectatorScreen() {
   const [riders, setRiders] = useState<LivePos[]>([]);
   const [rideId, setRideId] = useState<string | null>(null);
   const broadcastRef = useRef<Map<string, LivePos>>(new Map());
+  const snapRef = useRef<LivePos[]>([]); // last snapshot; re-merged with broadcasts every 2s
 
   useEffect(() => {
     if (!token) return;
@@ -36,6 +37,7 @@ export default function SpectatorScreen() {
       const { rideId: rid, riders: snap } = await readSpectatorSnapshot(token).catch(() => ({ rideId: null, riders: [] as LivePos[] }));
       if (!active) return;
       setRideId(rid);
+      snapRef.current = snap;
       const merged = mergeLive(snap, [...broadcastRef.current.values()], Date.now());
       setRiders(merged);
 
@@ -57,7 +59,9 @@ export default function SpectatorScreen() {
     const poll = setInterval(async () => {
       if (!active) return;
       const { rideId: rid, riders: snap } = await readSpectatorSnapshot(token).catch(() => ({ rideId: null, riders: [] as LivePos[] }));
+      if (!active) return; // unmounted while awaiting
       setRideId(rid);
+      snapRef.current = snap;
       const merged = mergeLive(snap, [...broadcastRef.current.values()], Date.now());
       setRiders(merged);
     }, 5000);
@@ -69,9 +73,13 @@ export default function SpectatorScreen() {
     };
   }, [token]);
 
-  // Re-render markers every 2s to refresh staleness display.
+  // Every 2s: re-merge snapshot + received broadcasts so live ticks render,
+  // and staleness display refreshes.
   useEffect(() => {
-    const t = setInterval(() => setRiders((prev) => [...prev]), 2000);
+    const t = setInterval(
+      () => setRiders(mergeLive(snapRef.current, [...broadcastRef.current.values()], Date.now())),
+      2000,
+    );
     return () => clearInterval(t);
   }, []);
 
