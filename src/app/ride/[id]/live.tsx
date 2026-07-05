@@ -11,7 +11,7 @@ import { Platform, StyleSheet, Text, View, Pressable, Share, Alert } from 'react
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { usePeloton } from '@/hooks/use-peloton';
-import { formatGap, staleness } from '@/lib/peloton-core';
+import { formatGap, staleness, suggestRegroup } from '@/lib/peloton-core';
 import { isMapboxConfigured, MAPBOX_TOKEN } from '@/lib/mapbox';
 import { useQuery } from '@tanstack/react-query';
 import { getRide, getRideMembers } from '@/lib/rides';
@@ -109,9 +109,27 @@ export default function LiveScreen() {
 
   async function handleSetRegroup() {
     if (!id || !riders.length) return;
-    // Use the front rider's position as regroup point.
-    const front = riders.reduce((a, b) => ((b.lat ?? 0) > (a.lat ?? 0) ? b : a));
-    await supabase.from('live_ride_sessions').update({ regroup_lng: front.lng, regroup_lat: front.lat }).eq('ride_id', id);
+    // Core picks the along-route front rider when a route exists (north-most otherwise).
+    const spot = suggestRegroup(riders, coords);
+    if (!spot) return;
+    await supabase.from('live_ride_sessions').update({ regroup_lng: spot.lng, regroup_lat: spot.lat }).eq('ride_id', id);
+  }
+
+  async function handleEndRide() {
+    if (!id) return;
+    const end = async () => {
+      // Kills the spectator token (RPC gates on ended_at is null) and closes the session.
+      await supabase.from('live_ride_sessions').update({ ended_at: new Date().toISOString() }).eq('ride_id', id);
+      router.back();
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm('End the live session? The spectator link will stop working.')) void end();
+    } else {
+      Alert.alert('End live session?', 'The spectator link will stop working.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'End', style: 'destructive', onPress: () => void end() },
+      ]);
+    }
   }
 
   async function handleClearRegroup() {
@@ -283,6 +301,9 @@ export default function LiveScreen() {
               <Text style={styles.pillText}>Clear regroup</Text>
             </Pressable>
           )}
+          <Pressable style={styles.pill} onPress={handleEndRide}>
+            <Text style={[styles.pillText, { color: '#DC2626' }]}>End live</Text>
+          </Pressable>
         </View>
       )}
 

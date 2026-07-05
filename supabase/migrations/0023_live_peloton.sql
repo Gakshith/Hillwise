@@ -77,6 +77,6 @@ language sql stable security definer set search_path to '' as $$
   select m.ride_id, m.user_id, m.lng, m.lat, m.speed_mps, m.heading, m.is_live, m.updated_at
   from public.live_ride_members m
   join public.live_ride_sessions s on s.ride_id = m.ride_id
-  where s.spectator_token = p_token and s.ended_at is null;
+  where s.spectator_token = p_token and s.ended_at is null and m.is_live;
 $$;
 grant execute on function public.peloton_spectator_view(uuid) to anon, authenticated;
