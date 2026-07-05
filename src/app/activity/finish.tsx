@@ -1,5 +1,5 @@
 // Ride finished: review computed stats, name it, add photos, save as an activity.
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { clearRecordedRide, getRecordedRide } from '@/lib/recorded-ride';
 import { rideStats } from '@/lib/ride-stats';
+import { getPublicProfile } from '@/lib/profiles';
 import { buildCardModel } from '@/lib/share-card-core';
 import { shareCardImage } from '@/lib/share-image';
 import { staticMapUrl } from '@/lib/static-map';
@@ -31,6 +32,13 @@ export default function FinishActivity() {
   const cardRef = useRef<View>(null);
 
   const stats = useMemo(() => (recorded ? rideStats(recorded.track) : null), [recorded]);
+
+  // ponytail: reuses getPublicProfile + ['profile', id] key already established in user/[id].tsx
+  const { data: myProfile } = useQuery({
+    queryKey: ['profile', userId],
+    queryFn: () => getPublicProfile(userId as string),
+    enabled: !!userId,
+  });
 
   const save = useMutation({
     mutationFn: async () => {
@@ -76,8 +84,8 @@ export default function FinishActivity() {
       ascentM: stats.ascentM,
       avgSpeedMps: stats.avgSpeedMps,
       coords,
-      riderName: null,
-      riderUsername: null,
+      riderName: myProfile?.fullName ?? null,
+      riderUsername: myProfile?.username ?? null,
     },
     (c) => staticMapUrl(c, { token: MAPBOX_TOKEN, width: 360, height: 426, style: 'mapbox/dark-v11' }),
   );
