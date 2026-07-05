@@ -74,10 +74,10 @@
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/.worktrees/"
+      "<rootDir>/.worktrees/"
     ],
     "modulePathIgnorePatterns": [
-      "/.worktrees/"
+      "<rootDir>/.worktrees/"
     ]
   },
   "private": true

@@ -65,6 +65,9 @@ function RootNavigator() {
       {/* Legal — reachable whether or not the user is signed in (linked from sign-up). */}
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy Policy' }} />
       <Stack.Screen name="terms" options={{ headerShown: true, title: 'Terms of Service' }} />
+
+      {/* Invite teaser — reachable logged-out, like the legal screens. */}
+      <Stack.Screen name="join/[rideId]" options={{ headerShown: false }} />
     </Stack>
   );
 }
