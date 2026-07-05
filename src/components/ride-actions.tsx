@@ -17,7 +17,7 @@ function notify(title: string, message: string) {
 }
 
 async function shareRide(rideId: string, title: string) {
-  const url = Linking.createURL(`/ride/${rideId}`);
+  const url = Linking.createURL(`/join/${rideId}`); // invite teaser — lands for logged-out invitees
   if (Platform.OS === 'web') {
     const nav = globalThis.navigator as Navigator & { share?: (d: { title: string; url: string }) => Promise<void> };
     if (nav?.share) {
