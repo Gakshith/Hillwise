@@ -212,6 +212,15 @@ export default function RideDetail() {
 
       <RideActions rideId={ride.id} title={ride.title} />
 
+      {/* Go Live — shown when the ride has started and the user is host or going. */}
+      {state === 'completed' && (isHost || me === 'going') && (
+        <Button
+          label="🟢 Go Live"
+          onPress={() => router.push(`/ride/${id}/live`)}
+          style={styles.goLiveButton}
+        />
+      )}
+
       <View style={styles.chatActions}>
         {(isHost || me === 'going') && (
           <Button
@@ -336,4 +345,5 @@ const styles = StyleSheet.create({
   memberActions: { flexDirection: 'row', gap: Spacing.two },
   actionButton: { height: 36, paddingHorizontal: Spacing.two },
   cancelButton: { marginTop: Spacing.two },
+  goLiveButton: { marginVertical: Spacing.two },
 });

@@ -49,6 +49,8 @@ function RootNavigator() {
         <Stack.Screen name="challenge/[id]" options={{ headerShown: true, title: 'Challenge' }} />
         <Stack.Screen name="segments" options={{ headerShown: true, title: 'Segments' }} />
         <Stack.Screen name="segment/[id]" options={{ headerShown: true, title: 'Segment' }} />
+        <Stack.Screen name="ride/[id]/index" options={{ headerShown: true, title: 'Ride' }} />
+        <Stack.Screen name="ride/[id]/live" options={{ headerShown: false }} />
         <Stack.Screen name="activity/finish" options={{ headerShown: true, title: 'Save ride' }} />
         <Stack.Screen name="activity/[id]/index" options={{ headerShown: true, title: 'Activity' }} />
         <Stack.Screen name="activity/[id]/comments" options={{ headerShown: true, title: 'Comments' }} />
@@ -68,6 +70,9 @@ function RootNavigator() {
 
       {/* Invite teaser — reachable logged-out, like the legal screens. */}
       <Stack.Screen name="join/[rideId]" options={{ headerShown: false }} />
+
+      {/* Spectator track link — reachable logged-out (shared via Share track). */}
+      <Stack.Screen name="watch/[token]" options={{ headerShown: false }} />
     </Stack>
   );
 }
