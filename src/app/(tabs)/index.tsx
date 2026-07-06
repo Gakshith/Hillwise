@@ -142,7 +142,9 @@ export default function Explore() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  webTopBar: { position: 'absolute', top: 12, left: 16, right: 16 },
+  // zIndex keeps the chip bar + its open dropdown above the Routes panel (webPanelWrap),
+  // which is a later absolute sibling and would otherwise paint on top and hide the dropdown.
+  webTopBar: { position: 'absolute', top: 12, left: 16, right: 16, zIndex: 10 },
   webPanelWrap: { position: 'absolute', top: 68, left: 16, bottom: 16, width: 380 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '60%' },
   panel: {
