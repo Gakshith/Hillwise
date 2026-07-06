@@ -1,4 +1,9 @@
-import { etaSeconds, progressAlongRoute, remainingAscentM } from '@/lib/nav-progress';
+import {
+  connectorLine,
+  etaSeconds,
+  progressAlongRoute,
+  remainingAscentM,
+} from '@/lib/nav-progress';
 import type { ElevationSample, LngLat } from '@/lib/types';
 
 // ~556 m per 0.005° latitude step.
@@ -22,6 +27,22 @@ describe('progressAlongRoute', () => {
     const atEnd = progressAlongRoute(line, { lng: 0, lat: 0.0101 });
     expect(atEnd.index).toBe(2);
     expect(atEnd.remainingM).toBe(0);
+  });
+});
+
+describe('connectorLine', () => {
+  it('links the position to the nearest route vertex (closes the gap)', () => {
+    // Rider just off the mid vertex → connector runs from rider to coords[1].
+    const seg = connectorLine(line, { lng: 0.0002, lat: 0.0049 });
+    expect(seg).toEqual([
+      { lng: 0.0002, lat: 0.0049 },
+      { lng: 0, lat: 0.005 },
+    ]);
+  });
+
+  it('returns null when there is no route or no position', () => {
+    expect(connectorLine([], { lng: 0, lat: 0 })).toBeNull();
+    expect(connectorLine(line, null)).toBeNull();
   });
 });
 

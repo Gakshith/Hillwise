@@ -7,8 +7,21 @@ import mapboxgl from 'mapbox-gl';
 import { useEffect, useRef } from 'react';
 
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
+import { connectorLine } from '@/lib/nav-progress';
 import { gradientStops } from '@/lib/route-gradient';
 import type { ElevationSample, LngLat } from '@/lib/types';
+
+function connectorData(coords: LngLat[], position: LngLat | null) {
+  const seg = connectorLine(coords, position);
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: {
+      type: 'LineString' as const,
+      coordinates: seg ? seg.map((c) => [c.lng, c.lat]) : [],
+    },
+  };
+}
 
 type NavMapProps = {
   coordinates: LngLat[];
@@ -74,6 +87,23 @@ export function NavMap({ coordinates, position, followKey, profile, distanceM }:
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint,
       });
+
+      // Dashed "leader" line linking the live dot to the route (drawn under the dot).
+      map.addSource('connector', { type: 'geojson', data: connectorData(coordinates, position) });
+      map.addLayer({
+        id: 'connector-line',
+        type: 'line',
+        source: 'connector',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#2563EB', 'line-width': 3, 'line-dasharray': [1.5, 1.5], 'line-opacity': 0.8 },
+      });
+
+      // Destination marker at the end of the route.
+      const last = coordinates[coordinates.length - 1];
+      if (last) {
+        new mapboxgl.Marker({ color: '#DC2626' }).setLngLat([last.lng, last.lat]).addTo(map);
+      }
+
       if (coordinates.length > 1) {
         const bounds = new mapboxgl.LngLatBounds();
         coordinates.forEach((c) => bounds.extend([c.lng, c.lat]));
@@ -104,8 +134,11 @@ export function NavMap({ coordinates, position, followKey, profile, distanceM }:
     } else {
       markerRef.current.setLngLat(lngLat);
     }
+    // Redraw the leader line so it keeps linking the dot to the route.
+    const src = map.getSource('connector') as mapboxgl.GeoJSONSource | undefined;
+    src?.setData(connectorData(coordinates, position) as never);
     map.easeTo({ center: lngLat, duration: 700 });
-  }, [position]);
+  }, [position, coordinates]);
 
   // Explicit recenter trigger.
   useEffect(() => {

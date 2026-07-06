@@ -38,6 +38,20 @@ export function progressAlongRoute(
   return { index: best, remainingM: remaining };
 }
 
+/**
+ * A short "leader" segment from the live position to the nearest route vertex,
+ * so the location dot visually connects to the line (like Google/Apple Maps)
+ * instead of floating with a gap. Null when there's no route/position.
+ */
+export function connectorLine(
+  coords: LngLat[],
+  position: LngLat | null,
+): [LngLat, LngLat] | null {
+  if (!position || coords.length === 0) return null;
+  const { index } = progressAlongRoute(coords, position);
+  return [position, coords[index]];
+}
+
 // Rough average riding speeds (m/s) per vehicle.
 const SPEEDS: Record<Vehicle, number> = {
   bike: 4.5,
