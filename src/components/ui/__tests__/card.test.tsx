@@ -14,4 +14,8 @@ describe('<Card />', () => {
     fireEvent.press(screen.getByText('Tap'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+  it('exposes a button role when pressable', () => {
+    render(<Card onPress={() => {}}><Text>Tap</Text></Card>);
+    expect(screen.getByRole('button')).toBeTruthy();
+  });
 });

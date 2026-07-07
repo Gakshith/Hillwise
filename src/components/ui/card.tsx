@@ -27,6 +27,7 @@ export function Card({
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       style={({ pressed, hovered }: any) => [
         base,
         // ponytail: undefined && on native (hovered is always undefined), safe short-circuit
