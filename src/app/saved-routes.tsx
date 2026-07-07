@@ -35,7 +35,7 @@ export default function SavedRoutesScreen() {
     return (
       <Link key={row.id} href={{ pathname: '/route/[id]', params: { id: row.id } }} asChild>
         {/* ponytail: Card onPress injected by Link asChild; style overrides layout only */}
-        <Card elevation="sm" style={styles.routeCard}>
+        <Card elevation="sm" style={styles.routeCard} onPress={() => {}}>
           <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
           <View style={styles.routeMeta}>
             <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
