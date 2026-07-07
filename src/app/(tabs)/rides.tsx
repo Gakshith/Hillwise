@@ -2,10 +2,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { RideCard } from '@/components/ride-card';
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
@@ -60,32 +61,8 @@ export default function Rides() {
       <View style={styles.header}>
         <Text style={[styles.heading, { color: colors.text }]}>Group rides</Text>
         <View style={styles.segmented}>
-          <Pressable
-            onPress={() => setSelected('discover')}
-            style={[
-              styles.pill,
-              {
-                backgroundColor: isDiscover ? colors.accent : colors.backgroundElement,
-                borderColor: colors.border,
-              },
-            ]}>
-            <Text style={[styles.pillLabel, { color: isDiscover ? colors.background : colors.text }]}>
-              Discover
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setSelected('mine')}
-            style={[
-              styles.pill,
-              {
-                backgroundColor: !isDiscover ? colors.accent : colors.backgroundElement,
-                borderColor: colors.border,
-              },
-            ]}>
-            <Text style={[styles.pillLabel, { color: !isDiscover ? colors.background : colors.text }]}>
-              My rides
-            </Text>
-          </Pressable>
+          <Chip label="Discover" selected={isDiscover} onPress={() => setSelected('discover')} style={styles.chip} />
+          <Chip label="My rides" selected={!isDiscover} onPress={() => setSelected('mine')} style={styles.chip} />
         </View>
         <Button label="Post a ride" onPress={() => router.push('/ride/create')} />
       </View>
@@ -124,6 +101,5 @@ const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
   muted: { fontSize: 14 },
   segmented: { flexDirection: 'row', gap: Spacing.two },
-  pill: { flex: 1, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 8, alignItems: 'center' },
-  pillLabel: { fontSize: 14, fontWeight: '600' },
+  chip: { flex: 1, justifyContent: 'center' },
 });

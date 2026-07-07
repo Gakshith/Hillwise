@@ -9,11 +9,12 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { PlaceField } from '@/components/place-field';
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import { DateField, TimeField } from '@/components/ui/datetime-field';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getActiveRoute } from '@/lib/active-route';
 import { useAuth } from '@/lib/auth';
@@ -61,27 +62,16 @@ function PillToggle<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
-  const colors = useTheme();
   return (
     <View style={styles.pillRow}>
-      {options.map((opt) => {
-        const selected = opt.value === value;
-        return (
-          <Pressable
-            key={opt.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(opt.value)}
-            style={[
-              styles.pill,
-              { backgroundColor: selected ? colors.accent : colors.backgroundElement },
-            ]}>
-            <Text style={[styles.pillLabel, { color: selected ? '#ffffff' : colors.text }]}>
-              {opt.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {options.map((opt) => (
+        <Chip
+          key={opt.value}
+          label={opt.label}
+          selected={opt.value === value}
+          onPress={() => onChange(opt.value)}
+        />
+      ))}
     </View>
   );
 }
@@ -274,16 +264,14 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.two },
   sectionLabel: { fontSize: 13, fontWeight: '500' },
   pillRow: { flexDirection: 'row', gap: Spacing.two },
-  pill: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, borderRadius: 999 },
-  pillLabel: { fontSize: 14, fontWeight: '600' },
   routeToggle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  checkbox: { width: 20, height: 20, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth },
+  checkbox: { width: 20, height: 20, borderRadius: Radii.sm, borderWidth: StyleSheet.hairlineWidth },
 });

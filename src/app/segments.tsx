@@ -2,8 +2,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,15 +20,12 @@ export default function Segments() {
       <Text style={[styles.heading, { color: colors.text }]}>Segments</Text>
       {!isLoading && segments.length === 0 && (
         <Text style={{ color: colors.textSecondary }}>
-          No segments yet. Open a completed activity and tap “Create segment”.
+          No segments yet. Open a completed activity and tap "Create segment".
         </Text>
       )}
       <View style={styles.list}>
         {segments.map((s) => (
-          <Pressable
-            key={s.id}
-            onPress={() => router.push(`/segment/${s.id}`)}
-            style={[styles.row, { backgroundColor: colors.backgroundElement }]}>
+          <Card key={s.id} onPress={() => router.push(`/segment/${s.id}`)} elevation="sm" style={styles.row}>
             <Ionicons name="trending-up-outline" size={20} color={colors.accent} />
             <View style={styles.body}>
               <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{s.name}</Text>
@@ -36,7 +34,7 @@ export default function Segments() {
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-          </Pressable>
+          </Card>
         ))}
       </View>
     </Screen>
@@ -46,7 +44,7 @@ export default function Segments() {
 const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
   list: { gap: Spacing.two, marginTop: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: 14, padding: Spacing.three },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   body: { flex: 1, gap: 2 },
   name: { fontSize: 16, fontWeight: '700' },
   meta: { fontSize: 13 },

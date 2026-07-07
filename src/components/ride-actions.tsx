@@ -5,7 +5,7 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { getGroupThread } from '@/lib/messages';
@@ -62,7 +62,8 @@ export function RideActions({ rideId, title }: { rideId: string; title: string }
     onPress: () => void,
     active = false,
   ) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.btn}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+      style={({ pressed }: any) => [styles.btn, pressed && { opacity: StateOpacity.pressed }]}>
       <Ionicons name={icon} size={20} color={active ? colors.accent : colors.textSecondary} />
       <Text style={[styles.label, { color: active ? colors.accent : colors.textSecondary }]}>{label}</Text>
     </Pressable>

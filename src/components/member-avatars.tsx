@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { RideMember } from '@/lib/ride-types';
 
@@ -17,7 +17,11 @@ export function MemberAvatars({ members }: { members: RideMember[] }) {
           key={m.id}
           onPress={() => router.push(`/user/${m.userId}`)}
           accessibilityLabel={`View ${m.profile?.fullName ?? 'rider'} profile`}
-          style={[styles.avatar, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
+          style={({ pressed }: any) => [
+            styles.avatar,
+            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            pressed && { opacity: StateOpacity.pressed },
+          ]}>
           <Avatar url={m.profile?.avatarUrl} name={m.profile?.fullName || m.profile?.username} size={40} />
         </Pressable>
       ))}
@@ -28,7 +32,7 @@ export function MemberAvatars({ members }: { members: RideMember[] }) {
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   avatar: {
-    width: 40, height: 40, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth,
+    width: 40, height: 40, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center', justifyContent: 'center',
   },
 });

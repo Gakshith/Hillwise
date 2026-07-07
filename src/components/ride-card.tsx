@@ -1,10 +1,11 @@
 // Rich ride card for the feed: a route-map cover (when a route is attached),
 // title, time, meeting point, and a stats row (distance/climb/effort + going).
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { RouteMap } from '@/components/route-map';
-import { Spacing } from '@/constants/theme';
+import { Card } from '@/components/ui/card';
+import { Radii, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatStartAt, formatTimeRange, spotsLeft } from '@/lib/ride-state';
 import type { Ride } from '@/lib/ride-types';
@@ -35,9 +36,7 @@ export function RideCard({
   const away = distanceM !== undefined ? `${metersToMiles(distanceM).toFixed(1)} mi away` : null;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.card, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
+    <Card onPress={onPress} elevation="sm" style={styles.card}>
       {route ? (
         <View style={styles.cover}>
           <RouteMap coordinates={route.coordinates} profile={route.profile} height={150} />
@@ -91,16 +90,13 @@ export function RideCard({
           {away && <Text style={[styles.meta, { color: colors.accent }]}>· {away}</Text>}
         </View>
       </View>
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
+  // ponytail: Card handles borderRadius+elevation; overflow:hidden keeps map clipped inside radius
+  card: { padding: 0, overflow: 'hidden' },
   cover: { width: '100%' },
   coverFallback: { width: '100%', height: 110, alignItems: 'center', justifyContent: 'center' },
   body: { padding: Spacing.three, gap: 4 },
@@ -108,7 +104,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 13, flexShrink: 1 },
   meetRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one, marginTop: Spacing.one },
-  chip: { paddingHorizontal: Spacing.two, paddingVertical: 3, borderRadius: 999 },
+  chip: { paddingHorizontal: Spacing.two, paddingVertical: 3, borderRadius: Radii.pill },
   chipText: { fontSize: 12, fontWeight: '600', textTransform: 'capitalize' },
   chipTextOnColor: { fontSize: 12, fontWeight: '700', color: '#ffffff', textTransform: 'capitalize' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, marginTop: Spacing.one },

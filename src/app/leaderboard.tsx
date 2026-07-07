@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { getFriendsLeaderboard } from '@/lib/leaderboard';
@@ -32,11 +32,13 @@ export default function Leaderboard() {
     // ponytail: scroll={false} because we manage our own ScrollView below
     <Screen scroll={false}>
       <View style={styles.nav}>
-        <Pressable onPress={() => setWeekStart((w) => addWeeks(w, -1))} style={styles.navBtn}>
+        <Pressable onPress={() => setWeekStart((w) => addWeeks(w, -1))}
+          style={({ pressed }: any) => [styles.navBtn, pressed && { opacity: StateOpacity.pressed }]}>
           <Text style={[styles.navArrow, { color: colors.accent }]}>‹</Text>
         </Pressable>
         <Text style={[styles.weekLabel, { color: colors.text }]}>{weekLabel(weekStart, new Date())}</Text>
-        <Pressable onPress={() => setWeekStart((w) => addWeeks(w, 1))} style={styles.navBtn}>
+        <Pressable onPress={() => setWeekStart((w) => addWeeks(w, 1))}
+          style={({ pressed }: any) => [styles.navBtn, pressed && { opacity: StateOpacity.pressed }]}>
           <Text style={[styles.navArrow, { color: colors.accent }]}>›</Text>
         </Pressable>
       </View>
@@ -87,7 +89,7 @@ const styles = StyleSheet.create({
   navArrow: { fontSize: 28, fontWeight: '800' },
   weekLabel: { fontSize: 16, fontWeight: '700' },
   list: { padding: Spacing.three, gap: Spacing.two },
-  rowItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderRadius: 12, padding: Spacing.two },
+  rowItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderRadius: Radii.md, padding: Spacing.two },
   rank: { width: 24, textAlign: 'center', fontSize: 16, fontWeight: '800' },
   rowMain: { flex: 1 },
   name: { fontSize: 15, fontWeight: '700' },
