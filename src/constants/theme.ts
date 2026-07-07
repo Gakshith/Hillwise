@@ -5,6 +5,7 @@
 
 import '@/global.css';
 
+import type { TextStyle, ViewStyle } from 'react-native';
 import { Platform } from 'react-native';
 
 // Outdoorsy / energetic palette: warm orange brand accent on softened,
@@ -73,3 +74,37 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+export const Radii = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+
+export const Elevation = {
+  sm: Platform.select<ViewStyle>({
+    ios: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+    android: { elevation: 2 },
+    web: { boxShadow: '0 1px 3px rgba(0,0,0,0.08)' } as ViewStyle,
+    default: {},
+  })!,
+  md: Platform.select<ViewStyle>({
+    ios: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+    android: { elevation: 6 },
+    web: { boxShadow: '0 4px 16px rgba(0,0,0,0.12)' } as ViewStyle,
+    default: {},
+  })!,
+  lg: Platform.select<ViewStyle>({
+    ios: { shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 8 } },
+    android: { elevation: 12 },
+    web: { boxShadow: '0 8px 32px rgba(0,0,0,0.16)' } as ViewStyle,
+    default: {},
+  })!,
+} as const;
+
+export const Typography = {
+  h1: { fontSize: 32, lineHeight: 38, fontWeight: '800' },
+  h2: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
+  title: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+} as const satisfies Record<string, TextStyle>;
+
+export const StateOpacity = { hover: 0.92, pressed: 0.85, disabled: 0.5 } as const;
