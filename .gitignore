@@ -54,3 +54,4 @@ expo-env.d.ts
 # Ruflo/agentdb runtime artifacts
 agentdb.rvf*
 ruvector.db
+sdd/
