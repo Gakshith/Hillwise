@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { Radii, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { pageWindow } from '@/lib/page-window';
 
@@ -26,9 +27,18 @@ export function Pagination({
         {from}-{to} of {total}+
       </Text>
       <View style={styles.row}>
-        <Pressable disabled={current === 0} onPress={() => onChange(current - 1)} style={styles.arrow}>
+        {/* ponytail: icon-only arrows — keep Pressable, tokenize */}
+        <Pressable
+          disabled={current === 0}
+          onPress={() => onChange(current - 1)}
+          style={({ pressed, hovered }: any) => [
+            styles.arrow,
+            hovered && { opacity: StateOpacity.hover },
+            pressed && { opacity: StateOpacity.pressed },
+          ]}>
           <Ionicons name="arrow-back" size={18} color={current === 0 ? colors.textSecondary : colors.text} />
         </Pressable>
+        {/* ponytail: numbered page pills are bespoke selectors, not CTAs — keep Pressable */}
         {pageWindow(current, pageCount).map((tok, i) =>
           tok === 'ellipsis' ? (
             <Text key={`e${i}`} style={[styles.pill, { color: colors.textSecondary }]}>
@@ -38,7 +48,12 @@ export function Pagination({
             <Pressable
               key={tok}
               onPress={() => onChange(tok - 1)}
-              style={[styles.pill, tok - 1 === current && { backgroundColor: colors.accent }]}>
+              style={({ pressed, hovered }: any) => [
+                styles.pill,
+                tok - 1 === current && { backgroundColor: colors.accent },
+                hovered && { opacity: StateOpacity.hover },
+                pressed && { opacity: StateOpacity.pressed },
+              ]}>
               <Text style={{ color: tok - 1 === current ? '#fff' : colors.text }}>{tok}</Text>
             </Pressable>
           ),
@@ -46,7 +61,11 @@ export function Pagination({
         <Pressable
           disabled={current >= pageCount - 1}
           onPress={() => onChange(current + 1)}
-          style={styles.arrow}>
+          style={({ pressed, hovered }: any) => [
+            styles.arrow,
+            hovered && { opacity: StateOpacity.hover },
+            pressed && { opacity: StateOpacity.pressed },
+          ]}>
           <Ionicons
             name="arrow-forward"
             size={18}
@@ -63,10 +82,10 @@ const styles = StyleSheet.create({
   pill: {
     minWidth: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  arrow: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 30, height: 30, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { Spacing } from '@/constants/theme';
+import { Elevation, Radii, Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isMapboxConfigured, MAPBOX_TOKEN } from '@/lib/mapbox';
 import { staticMapUrl } from '@/lib/static-map';
@@ -33,12 +33,19 @@ export function ExploreRouteCard({
       ? staticMapUrl(coords, { token: MAPBOX_TOKEN, width: 160, height: 160 })
       : undefined;
 
+  // ponytail: keep Pressable (not Card) — onHoverIn/onHoverOut drive map pin highlight,
+  // a side-effect Card doesn't forward. Tokenize radius/elevation/typography instead.
   return (
     <Pressable
       onPress={onPress}
       onHoverIn={() => onHover?.(route.id)}
       onHoverOut={() => onHover?.(null)}
-      style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+      style={({ pressed, hovered }: any) => [
+        styles.card,
+        { backgroundColor: colors.backgroundElement },
+        hovered && { ...Elevation.md },
+        pressed && { opacity: StateOpacity.pressed },
+      ]}>
       <Image source={thumb ? { uri: thumb } : undefined} style={styles.thumb} contentFit="cover" />
       <View style={styles.body}>
         <View style={[styles.badge, { backgroundColor: BADGE[route.difficulty] }]}>
@@ -77,15 +84,21 @@ export function ExploreRouteCard({
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.one, borderRadius: 12 },
-  thumb: { width: 80, height: 80, borderRadius: 10, backgroundColor: '#ddd' },
+  card: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    padding: Spacing.one,
+    borderRadius: Radii.md,
+    ...Elevation.sm,
+  },
+  thumb: { width: 80, height: 80, borderRadius: Radii.sm, backgroundColor: '#ddd' },
   body: { flex: 1, gap: 2 },
-  badge: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  badge: { alignSelf: 'flex-start', borderRadius: Radii.sm, paddingHorizontal: 8, paddingVertical: 2 },
+  badgeText: { color: '#fff', ...Typography.caption, fontWeight: '700' },
   meta: { flexDirection: 'row', gap: 12, marginTop: 2 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  metaText: { fontSize: 12, fontWeight: '600' },
-  name: { fontSize: 15, fontWeight: '700', marginTop: 2 },
+  metaText: { ...Typography.caption, fontWeight: '600' },
+  name: { ...Typography.body, fontWeight: '700', marginTop: 2 },
   statsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  stats: { fontSize: 12 },
+  stats: { ...Typography.caption },
 });

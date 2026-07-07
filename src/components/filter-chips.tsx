@@ -4,6 +4,9 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { Radii, Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { ExploreFilters } from '@/lib/explore';
 import type { Difficulty } from '@/lib/difficulty';
@@ -65,27 +68,16 @@ export function FilterChips({
     }
   };
 
-  const Chip = ({ k, label }: { k: ChipKey; label: string }) => (
-    <Pressable
-      onPress={() => setOpen(open === k ? null : k)}
-      style={[
-        styles.chip,
-        { borderColor: colors.border ?? '#ddd', backgroundColor: colors.backgroundElement },
-        active(k) && { backgroundColor: colors.accent, borderColor: colors.accent },
-      ]}>
-      <Text style={{ color: active(k) ? '#fff' : colors.text, fontWeight: '600', fontSize: 13 }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-
+  // Toggle inside the inline dropdown panel: bespoke option pill, not a filter chip.
   const Toggle = ({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) => (
     <Pressable
       onPress={onPress}
-      style={[
+      style={({ pressed, hovered }: any) => [
         styles.opt,
         { borderColor: colors.border ?? '#ddd' },
         on && { backgroundColor: colors.accent, borderColor: colors.accent },
+        hovered && { opacity: StateOpacity.hover },
+        pressed && { opacity: StateOpacity.pressed },
       ]}>
       <Text style={{ color: on ? '#fff' : colors.text, fontSize: 13 }}>{label}</Text>
     </Pressable>
@@ -94,15 +86,14 @@ export function FilterChips({
   return (
     <View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        <Chip k="radius" label={`within ${radiusMi} mi`} />
-        <Chip k="distance" label="Distance/Duration" />
-        <Chip k="difficulty" label="Difficulty" />
-        <Chip k="type" label="Type" />
-        <Chip k="elevation" label="Elevation" />
-        <Chip k="surface" label="Surface" />
-        <Pressable onPress={onPlanNew} style={[styles.chip, { backgroundColor: colors.accent }]}>
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>+ Plan New</Text>
-        </Pressable>
+        <Chip label={`within ${radiusMi} mi`} selected={active('radius')} onPress={() => setOpen(open === 'radius' ? null : 'radius')} />
+        <Chip label="Distance/Duration" selected={active('distance')} onPress={() => setOpen(open === 'distance' ? null : 'distance')} />
+        <Chip label="Difficulty" selected={active('difficulty')} onPress={() => setOpen(open === 'difficulty' ? null : 'difficulty')} />
+        <Chip label="Type" selected={active('type')} onPress={() => setOpen(open === 'type' ? null : 'type')} />
+        <Chip label="Elevation" selected={active('elevation')} onPress={() => setOpen(open === 'elevation' ? null : 'elevation')} />
+        <Chip label="Surface" selected={active('surface')} onPress={() => setOpen(open === 'surface' ? null : 'surface')} />
+        {/* ponytail: + Plan New is a nav CTA, not a filter chip — stays a Button */}
+        <Button label="+ Plan New" onPress={onPlanNew} variant="primary" size="sm" />
       </ScrollView>
 
       {open && (
@@ -163,8 +154,7 @@ export function FilterChips({
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, paddingVertical: 4, paddingRight: 8 },
-  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
+  row: { gap: Spacing.two, paddingVertical: 4, paddingRight: 8, alignItems: 'center' },
   panel: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -172,7 +162,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 6,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
-  opt: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  opt: { borderWidth: 1, borderRadius: Radii.pill, paddingHorizontal: 12, paddingVertical: 6 },
 });

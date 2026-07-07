@@ -3,7 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { Elevation, Radii, Typography } from '@/constants/theme';
 
 import { CollectionsCarousel } from '@/components/collections-carousel';
 import { ExploreMap } from '@/components/explore-map';
@@ -149,14 +151,11 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '60%' },
   panel: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: Radii.lg,
     padding: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
+    ...Elevation.md,
   },
-  title: { fontSize: 22, fontWeight: '800' },
+  title: { ...Typography.h2 },
   list: { flex: 1 },
   tapTip: {
     position: 'absolute',

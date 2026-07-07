@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { VEHICLE_OPTIONS } from '@/lib/vehicles';
 import type { Vehicle } from '@/lib/types';
@@ -23,19 +23,20 @@ export function VehiclePicker({ value, onChange }: VehiclePickerProps) {
         const selected = option.value === value;
         const color = selected ? '#ffffff' : theme.text;
 
+        // ponytail: icon+text pill — Chip primitive is label-only; keep Pressable, tokenize
         return (
           <Pressable
             key={option.value}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={[
+            style={({ pressed, hovered }: any) => [
               styles.chip,
               {
-                backgroundColor: selected
-                  ? theme.accent
-                  : theme.backgroundElement,
+                backgroundColor: selected ? theme.accent : theme.backgroundElement,
               },
+              hovered && { opacity: StateOpacity.hover },
+              pressed && { opacity: StateOpacity.pressed },
             ]}>
             <Ionicons name={option.icon as never} size={18} color={color} />
             <Text style={[styles.label, { color }]}>{option.label}</Text>
@@ -58,10 +59,9 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: 999,
+    borderRadius: Radii.pill,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...Typography.label,
   },
 });

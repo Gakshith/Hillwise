@@ -4,9 +4,11 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Radii, Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { queryIsSearchable } from '@/lib/geo-query';
 import type { GeocodeResult } from '@/lib/mapbox';
@@ -96,8 +98,8 @@ export function PlaceField({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
-      <TextInput
+      <Input
+        label={label}
         value={value}
         onChangeText={onChangeText}
         onFocus={() => {
@@ -109,23 +111,19 @@ export function PlaceField({
           blurTimer.current = setTimeout(() => setFocused(false), 150);
         }}
         placeholder={placeholder}
-        placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
-        style={[
-          styles.input,
-          { backgroundColor: colors.backgroundElement, color: colors.text },
-        ]}
+        style={styles.input}
       />
       {onUseMyLocation && (
-        <Pressable
+        // ponytail: ghost-style nav action — Button variant="ghost" size="sm"
+        <Button
+          label={locating ? 'Locating…' : 'Use my location'}
           onPress={handleUseMyLocation}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.useLocation, pressed && { opacity: 0.6 }]}>
-          <Ionicons name="locate" size={16} color={colors.accent} />
-          <Text style={[styles.useLocationText, { color: colors.accent }]}>
-            {locating ? 'Locating…' : 'Use my location'}
-          </Text>
-        </Pressable>
+          variant="ghost"
+          size="sm"
+          icon={<Ionicons name="locate" size={16} color={colors.accent} />}
+          disabled={locating}
+        />
       )}
       {focused && open && (suggestions.length > 0 || noMatch) && (
         <View style={[styles.dropdown, { backgroundColor: colors.backgroundElement }]}>
@@ -133,10 +131,15 @@ export function PlaceField({
             <Text style={[styles.row, { color: colors.textSecondary }]}>No matches</Text>
           ) : (
             suggestions.map((s, i) => (
+              // ponytail: bespoke suggestion row — keep Pressable (no label prop, complex content)
               <Pressable
                 key={`${s.lng},${s.lat},${i}`}
                 onPress={() => handleSelect(s)}
-                style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
+                style={({ pressed, hovered }: any) => [
+                  styles.row,
+                  hovered && { opacity: StateOpacity.hover },
+                  pressed && { opacity: StateOpacity.pressed },
+                ]}>
                 <Text style={{ color: colors.text }} numberOfLines={1}>
                   {s.label}
                 </Text>
@@ -151,10 +154,7 @@ export function PlaceField({
 
 const styles = StyleSheet.create({
   wrapper: { gap: Spacing.two },
-  label: { fontSize: 13, fontWeight: '500' },
-  input: { height: 50, borderRadius: 12, paddingHorizontal: Spacing.three, fontSize: 16 },
-  dropdown: { borderRadius: 12, overflow: 'hidden' },
+  input: { height: 50, paddingHorizontal: Spacing.three, fontSize: 16 },
+  dropdown: { borderRadius: Radii.md, overflow: 'hidden' },
   row: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, fontSize: 15 },
-  useLocation: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: Spacing.one },
-  useLocationText: { fontSize: 14, fontWeight: '600' },
 });
