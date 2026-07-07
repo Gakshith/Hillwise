@@ -13,6 +13,8 @@ import { supabase } from '@/lib/supabase';
 import { usePeloton } from '@/hooks/use-peloton';
 import { formatGap, staleness, suggestRegroup } from '@/lib/peloton-core';
 import { isMapboxConfigured, MAPBOX_TOKEN } from '@/lib/mapbox';
+import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useQuery } from '@tanstack/react-query';
 import { getRide, getRideMembers } from '@/lib/rides';
 
@@ -48,6 +50,7 @@ async function copyToClipboard(text: string) {
 }
 
 export default function LiveScreen() {
+  const colors = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user?.id ?? '';
@@ -250,9 +253,9 @@ export default function LiveScreen() {
   if (Platform.OS !== 'web') {
     return (
       <View style={styles.fill}>
-        <View style={[styles.fill, { backgroundColor: '#cfe3d6', alignItems: 'center', justifyContent: 'center' }]}>
-          <Text style={{ fontSize: 16, color: '#555' }}>Live map — available on web / EAS build</Text>
-          <Text style={{ fontSize: 13, color: '#888', marginTop: 8 }}>{riders.length} rider(s) connected</Text>
+        <View style={[styles.fill, { backgroundColor: colors.backgroundSelected, alignItems: 'center', justifyContent: 'center' }]}>
+          <Text style={{ fontSize: 16, color: colors.text }}>Live map — available on web / EAS build</Text>
+          <Text style={{ fontSize: 13, color: colors.textSecondary, marginTop: 8 }}>{riders.length} rider(s) connected</Text>
         </View>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Text style={styles.backText}>✕</Text>
@@ -302,7 +305,7 @@ export default function LiveScreen() {
             </Pressable>
           )}
           <Pressable style={styles.pill} onPress={handleEndRide}>
-            <Text style={[styles.pillText, { color: '#DC2626' }]}>End live</Text>
+            <Text style={[styles.pillText, { color: colors.danger }]}>End live</Text>
           </Pressable>
         </View>
       )}
@@ -327,7 +330,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.light.danger, // ponytail: static danger red; dark-mode readers still see it against white text on the map overlay
     paddingVertical: 10,
     paddingHorizontal: 16,
     zIndex: 10,

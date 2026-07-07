@@ -16,6 +16,7 @@ import { RouteCard } from '@/components/route-card';
 import { RouteLegend } from '@/components/route-legend';
 import { Button } from '@/components/ui/button';
 import { VehiclePicker } from '@/components/vehicle-picker';
+import { Radii } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { setActiveRoute } from '@/lib/active-route';
@@ -196,7 +197,7 @@ export default function PlannerScreen() {
                 setExpanded(i);
                 setSelectedId(String(i));
               }}
-              style={styles.imageSlot}>
+              style={[styles.imageSlot, { backgroundColor: colors.border }]}>
               <Image
                 source={
                   isMapboxConfigured && r.geometry.coordinates.length
@@ -367,15 +368,15 @@ const styles = StyleSheet.create({
     left: 0,
     paddingVertical: 12,
     paddingHorizontal: 6,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
+    borderTopRightRadius: Radii.md,
+    borderBottomRightRadius: Radii.md,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 8,
   },
   panel: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: Radii.lg,
     padding: 16,
     gap: 10,
     shadowColor: '#000',
@@ -387,13 +388,13 @@ const styles = StyleSheet.create({
   headBtns: { flexDirection: 'row', gap: 14 },
   title: { fontSize: 20, fontWeight: '800' },
   imagesRow: { flexDirection: 'row', gap: 8 },
-  imageSlot: { width: 96, height: 72, borderRadius: 10, backgroundColor: '#e6e6e6', overflow: 'hidden' },
+  imageSlot: { width: 96, height: 72, borderRadius: Radii.md, overflow: 'hidden' },
   imagePlaceholder: {
     flex: 1,
     height: 72,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderRadius: 10,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 8,
