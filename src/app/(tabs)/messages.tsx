@@ -3,11 +3,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
+import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { listMyThreads } from '@/lib/messages';
@@ -39,9 +40,9 @@ export default function Messages() {
 
   function renderRow({ item }: { item: ThreadSummary }) {
     return (
-      <Pressable
-        accessibilityRole="button"
+      <Card
         onPress={() => router.push(`/chat/${item.threadId}`)}
+        elevation="sm"
         style={styles.row}>
         {item.kind === 'dm' ? (
           <Avatar url={item.otherAvatar} name={item.title} size={48} />
@@ -63,7 +64,7 @@ export default function Messages() {
             {item.lastPreview}
           </Text>
         </View>
-      </Pressable>
+      </Card>
     );
   }
 
@@ -92,14 +93,15 @@ export default function Messages() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 28, fontWeight: '700', marginBottom: Spacing.two },
+  heading: { ...Typography.h2, marginBottom: Spacing.two },
   list: { gap: Spacing.one },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two },
+  // ponytail: Card supplies padding+bg+radius; row overrides layout only
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.two },
   groupIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 2 },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
-  title: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
-  time: { fontSize: 12 },
-  preview: { fontSize: 14 },
+  title: { ...Typography.label, flexShrink: 1 },
+  time: { ...Typography.caption },
+  preview: { ...Typography.body, fontSize: 14 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.four },
 });

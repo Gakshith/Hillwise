@@ -22,7 +22,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { decorateMessages, type ChatRow } from '@/lib/chat-view';
@@ -118,11 +118,12 @@ export default function ChatThread() {
     return (
       <View style={[styles.row, msg.mine ? styles.rowMine : styles.rowTheirs]}>
         {!msg.mine && (
+          // ponytail: avatar tap → bespoke Pressable + StateOpacity token
           <Pressable
             onPress={() => openProfile(msg.senderId)}
             accessibilityRole="button"
             accessibilityLabel={msg.senderName ? `View ${msg.senderName}` : 'View profile'}
-            style={styles.gutter}>
+            style={({ pressed }: any) => [styles.gutter, pressed && { opacity: StateOpacity.pressed }]}>
             {showAvatar && <Avatar url={msg.senderAvatarUrl} name={msg.senderName} size={28} />}
           </Pressable>
         )}
@@ -218,8 +219,7 @@ export default function ChatThread() {
 const styles = StyleSheet.create({
   flex: { flex: 1, width: '100%' },
   header: {
-    fontSize: 18,
-    fontWeight: '700',
+    ...Typography.title,
     paddingBottom: Spacing.two,
     marginBottom: Spacing.one,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -238,19 +238,21 @@ const styles = StyleSheet.create({
   rowTheirs: { alignSelf: 'flex-start' },
   gutter: { width: 28, justifyContent: 'flex-end' },
   bubbleCol: { flexShrink: 1 },
-  senderName: { fontSize: 12, marginBottom: 2, marginLeft: Spacing.two },
-  bubble: { borderRadius: 16, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  senderName: { ...Typography.caption, marginBottom: 2, marginLeft: Spacing.two },
+  // ponytail: bubble radius bespoke chat shape; Radii.lg = 16 matches the original
+  bubble: { borderRadius: Radii.lg, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   imageBubble: { padding: 3 },
-  image: { width: 200, height: 200, borderRadius: 13 },
-  time: { fontSize: 11, marginTop: 2 },
+  // ponytail: image radius slightly less than bubble; Radii.md = 12 (was 13)
+  image: { width: 200, height: 200, borderRadius: Radii.md },
+  time: { ...Typography.caption, fontSize: 11, marginTop: 2 },
   timeMine: { alignSelf: 'flex-end', marginRight: Spacing.one },
   timeTheirs: { alignSelf: 'flex-start', marginLeft: Spacing.two },
   dividerRow: { alignItems: 'center', marginVertical: Spacing.two },
   dividerText: {
-    fontSize: 12,
+    ...Typography.caption,
     paddingHorizontal: Spacing.two,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: Radii.pill,
     overflow: 'hidden',
   },
   composer: {

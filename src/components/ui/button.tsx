@@ -26,6 +26,7 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
+  accessibilityLabel?: string;
 };
 
 const SIZES: Record<Size, { height: number; padH: number; font: keyof typeof Typography }> = {
@@ -44,6 +45,7 @@ export function Button({
   loading = false,
   disabled = false,
   style,
+  accessibilityLabel,
 }: ButtonProps) {
   const colors = useTheme();
   const isDisabled = disabled || loading;
@@ -65,6 +67,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       disabled={isDisabled}
       onPress={onPress}
       style={({ pressed, hovered, focused }: any) => [

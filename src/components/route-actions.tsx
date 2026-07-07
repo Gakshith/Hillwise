@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Radii, Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { setRouteShared } from '@/lib/routes';
@@ -58,13 +58,22 @@ export function RouteActions({ routeId, title, ownerId }: { routeId: string; tit
     onError: (err) => notify('Could not share', (err as Error).message),
   });
 
+  // ponytail: icon+label social action — bespoke row, Pressable + tokens (no labeled Button)
   const action = (
     icon: keyof typeof Ionicons.glyphMap,
     label: string,
     onPress: () => void,
     active = false,
   ) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.btn}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed, hovered }: any) => [
+        styles.btn,
+        hovered && { opacity: StateOpacity.hover },
+        pressed && { opacity: StateOpacity.pressed },
+      ]}>
       <Ionicons name={icon} size={20} color={active ? colors.accent : colors.textSecondary} />
       <Text style={[styles.label, { color: active ? colors.accent : colors.textSecondary }]}>{label}</Text>
     </Pressable>
@@ -92,6 +101,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.two },
-  label: { fontSize: 14, fontWeight: '600' },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.two, borderRadius: Radii.sm },
+  label: { ...Typography.label, fontSize: 14 },
 });

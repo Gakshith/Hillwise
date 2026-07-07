@@ -2,11 +2,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ActivityCardLoader } from '@/components/activity-card-loader';
+import { Chip } from '@/components/ui/chip';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { listMyActivities } from '@/lib/activities';
 import { listRegionActivities } from '@/lib/activity-feed';
@@ -41,16 +42,15 @@ export default function CompletedActivities() {
     <Screen>
       <Text style={[styles.heading, { color: colors.text }]}>Activities</Text>
 
-      <View style={[styles.segments, { borderColor: colors.border }]}>
+      <View style={styles.segments}>
         {(['mine', 'region'] as Segment[]).map((s) => (
-          <Pressable
+          <Chip
             key={s}
+            label={s === 'mine' ? 'Mine' : 'Interesting in your region'}
+            selected={segment === s}
             onPress={() => setSegment(s)}
-            style={[styles.segment, segment === s && { backgroundColor: colors.accent }]}>
-            <Text style={{ color: segment === s ? '#fff' : colors.textSecondary, fontWeight: '700' }}>
-              {s === 'mine' ? 'Mine' : 'Interesting in your region'}
-            </Text>
-          </Pressable>
+            style={styles.segment}
+          />
         ))}
       </View>
 
@@ -81,11 +81,11 @@ export default function CompletedActivities() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 28, fontWeight: '700' },
-  segments: { flexDirection: 'row', borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', marginTop: Spacing.two },
-  segment: { flex: 1, paddingVertical: Spacing.two, alignItems: 'center' },
+  heading: { ...Typography.h2 },
+  segments: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.two },
+  segment: { flex: 1 },
   empty: { alignItems: 'center', gap: Spacing.two, marginTop: Spacing.four, paddingHorizontal: Spacing.three },
-  emptyTitle: { fontSize: 18, fontWeight: '600' },
-  body: { fontSize: 14, textAlign: 'center' },
+  emptyTitle: { ...Typography.title },
+  body: { ...Typography.body, textAlign: 'center' },
   list: { gap: Spacing.three, marginTop: Spacing.three },
 });

@@ -2,11 +2,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
+import { Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { addRouteComment, deleteRouteComment, listRouteComments } from '@/lib/route-comments';
@@ -56,7 +57,8 @@ export default function RouteComments() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Delete comment"
-                  onPress={() => remove.mutate(item.id)}>
+                  onPress={() => remove.mutate(item.id)}
+                  style={({ pressed }: any) => pressed && { opacity: StateOpacity.pressed }}>
                   <Text style={{ color: colors.textSecondary }}>Delete</Text>
                 </Pressable>
               )}
@@ -69,12 +71,11 @@ export default function RouteComments() {
 
       {userId && (
         <View style={styles.composer}>
-          <TextInput
+          <Input
             value={body}
             onChangeText={setBody}
             placeholder="Add a comment…"
-            placeholderTextColor={colors.textSecondary}
-            style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+            containerStyle={styles.inputWrap}
           />
           <Button label="Post" onPress={() => body.trim() && post.mutate()} />
         </View>
@@ -84,11 +85,11 @@ export default function RouteComments() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 22, fontWeight: '700', marginBottom: Spacing.two },
+  heading: { ...Typography.title, fontSize: 22, marginBottom: Spacing.two },
   list: { flex: 1 },
   comment: { paddingVertical: Spacing.two, gap: 2 },
   commentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   author: { fontWeight: '700' },
-  composer: { gap: Spacing.two, paddingTop: Spacing.two },
-  input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: Spacing.two },
+  composer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
+  inputWrap: { flex: 1 },
 });

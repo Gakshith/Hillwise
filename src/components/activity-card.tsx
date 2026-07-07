@@ -4,7 +4,9 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { RouteMap } from '@/components/route-map';
 import { Avatar } from '@/components/ui/avatar';
-import { Spacing } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Radii, Spacing, StateOpacity, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CompletedRide } from '@/lib/activities';
 import type { ActivityMeta } from '@/lib/activity-meta';
@@ -39,7 +41,7 @@ export function ActivityCard({
   );
 
   return (
-    <Pressable onPress={onPress} style={[styles.card, { backgroundColor: colors.backgroundElement, borderColor: colors.border }]}>
+    <Card onPress={onPress} elevation="sm" style={styles.card}>
       {/* Header */}
       <View style={styles.header}>
         <Avatar url={meta.avatarUrl ?? undefined} name={meta.authorName} size={40} />
@@ -53,9 +55,12 @@ export function ActivityCard({
         </View>
         <Ionicons name="globe-outline" size={18} color={colors.textSecondary} />
         {showFollow && !meta.isOwn && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Follow" onPress={onFollow} style={[styles.follow, { backgroundColor: colors.accent }]}>
-            <Text style={styles.followText}>Follow</Text>
-          </Pressable>
+          <Button
+            label="Follow"
+            onPress={onFollow ?? (() => {})}
+            variant="primary"
+            size="sm"
+          />
         )}
       </View>
 
@@ -85,42 +90,53 @@ export function ActivityCard({
         )}
       </View>
 
-      {/* Footer */}
+      {/* Footer: icon+label social actions — bespoke row, keep Pressable + tokens */}
       <View style={[styles.footer, { borderColor: colors.border }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Like" onPress={onLike} style={styles.action}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Like"
+          onPress={onLike}
+          style={({ pressed }: any) => [styles.action, pressed && { opacity: StateOpacity.pressed }]}>
           <Ionicons name={liked ? 'heart' : 'heart-outline'} size={20} color={liked ? colors.accent : colors.textSecondary} />
           <Text style={[styles.actionText, { color: colors.textSecondary }]}>{meta.likeCount}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Comment" onPress={onComment} style={styles.action}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Comment"
+          onPress={onComment}
+          style={({ pressed }: any) => [styles.action, pressed && { opacity: StateOpacity.pressed }]}>
           <Ionicons name="chatbubble-outline" size={20} color={colors.textSecondary} />
           <Text style={[styles.actionText, { color: colors.textSecondary }]}>{meta.commentCount}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Share" onPress={onShare} style={styles.action}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Share"
+          onPress={onShare}
+          style={({ pressed }: any) => [styles.action, pressed && { opacity: StateOpacity.pressed }]}>
           <Ionicons name="share-outline" size={20} color={colors.textSecondary} />
           <Text style={[styles.actionText, { color: colors.textSecondary }]}>Share</Text>
         </Pressable>
       </View>
-    </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two, borderWidth: StyleSheet.hairlineWidth },
-  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  // ponytail: Card supplies borderRadius+bg+elevation; gap/borderWidth stay for inner layout
+  card: { gap: Spacing.two, borderWidth: StyleSheet.hairlineWidth, padding: 0 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.three, paddingBottom: 0 },
   headerText: { flex: 1 },
-  name: { fontSize: 15, fontWeight: '700' },
-  sub: { fontSize: 12 },
-  follow: { paddingHorizontal: Spacing.two, paddingVertical: 6, borderRadius: 999 },
-  followText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  title: { fontSize: 20, fontWeight: '700' },
-  stats: { flexDirection: 'row', justifyContent: 'space-between' },
+  name: { ...Typography.body, fontWeight: '700' },
+  sub: { ...Typography.caption },
+  title: { ...Typography.h2, fontSize: 20, paddingHorizontal: Spacing.three },
+  stats: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.three },
   stat: { gap: 2 },
-  statLabel: { fontSize: 11 },
-  statValue: { fontSize: 15, fontWeight: '700' },
-  media: { gap: Spacing.two },
-  photoLarge: { width: '100%', height: 200, borderRadius: 12 },
-  thumb: { position: 'absolute', right: 8, bottom: 8, width: 110, height: 90, borderRadius: 10, overflow: 'hidden' },
-  footer: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: Spacing.two, borderTopWidth: StyleSheet.hairlineWidth },
+  statLabel: { ...Typography.caption, fontSize: 11 },
+  statValue: { ...Typography.body, fontWeight: '700' },
+  media: { gap: Spacing.two, paddingHorizontal: Spacing.three },
+  photoLarge: { width: '100%', height: 200, borderRadius: Radii.md },
+  thumb: { position: 'absolute', right: 8, bottom: 8, width: 110, height: 90, borderRadius: Radii.sm, overflow: 'hidden' },
+  footer: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: Spacing.two, paddingHorizontal: Spacing.three, paddingBottom: Spacing.three, borderTopWidth: StyleSheet.hairlineWidth },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  actionText: { fontSize: 13, fontWeight: '600' },
+  actionText: { ...Typography.label, fontSize: 13 },
 });
