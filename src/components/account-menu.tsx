@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
-import { Spacing } from '@/constants/theme';
+import { Elevation, Radii, Spacing, StateOpacity } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { getMyProfile } from '@/lib/profile';
@@ -53,7 +53,7 @@ export function AccountMenuButton() {
         key={item.href}
         accessibilityRole="button"
         onPress={() => go(item.href)}
-        style={styles.item}>
+        style={({ pressed }) => [styles.item, pressed && { opacity: StateOpacity.pressed }]}>
         <Ionicons name={item.icon} size={20} color={colors.textSecondary} />
         <Text style={[styles.itemLabel, { color: colors.text }]}>{item.label}</Text>
       </Pressable>
@@ -89,7 +89,7 @@ export function AccountMenuButton() {
                 setOpen(false);
                 void signOut();
               }}
-              style={styles.item}>
+              style={({ pressed }) => [styles.item, pressed && { opacity: StateOpacity.pressed }]}>
               <Ionicons name="log-out-outline" size={20} color={colors.textSecondary} />
               <Text style={[styles.itemLabel, { color: colors.text }]}>Log Out</Text>
             </Pressable>
@@ -108,17 +108,12 @@ const styles = StyleSheet.create({
     top: 52,
     right: 8,
     width: 250,
-    borderRadius: 14,
+    borderRadius: Radii.lg,
     borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.one,
     gap: 2,
-    // subtle elevation
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
+    ...Elevation.md,
   },
   section: {
     fontSize: 12,
@@ -135,7 +130,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.two,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   itemLabel: { fontSize: 15, fontWeight: '500' },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: Spacing.one, marginHorizontal: Spacing.two },

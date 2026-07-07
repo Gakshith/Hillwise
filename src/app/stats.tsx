@@ -2,9 +2,10 @@
 // all-time personal records, and a current weekly streak.
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { StatCard } from '@/components/stat-card';
+import { Chip } from '@/components/ui/chip';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -50,23 +51,14 @@ export default function Stats() {
       <Text style={[styles.heading, { color: colors.text }]}>Your Stats</Text>
 
       <View style={styles.tabs}>
-        {PERIODS.map((p) => {
-          const active = p.key === period;
-          return (
-            <Pressable
-              key={p.key}
-              onPress={() => setPeriod(p.key)}
-              style={[
-                styles.tab,
-                { borderColor: colors.border },
-                active && { backgroundColor: colors.accent, borderColor: colors.accent },
-              ]}>
-              <Text style={{ color: active ? colors.accentText : colors.textSecondary, fontWeight: '600' }}>
-                {p.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {PERIODS.map((p) => (
+          <Chip
+            key={p.key}
+            label={p.label}
+            selected={p.key === period}
+            onPress={() => setPeriod(p.key)}
+          />
+        ))}
       </View>
 
       <View style={styles.grid}>
@@ -95,7 +87,6 @@ export default function Stats() {
 const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
   tabs: { flexDirection: 'row', gap: Spacing.two, marginVertical: Spacing.two },
-  tab: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   section: { fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: Spacing.three, marginBottom: Spacing.one },
 });

@@ -2,11 +2,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { DEFAULT_PREFS, getNotifyPrefs, type NotifyPrefs, setNotifyPref } from '@/lib/notify-prefs';
@@ -74,19 +74,19 @@ export default function Settings() {
     <Screen>
       <Text style={[styles.heading, { color: colors.text }]}>Account Settings</Text>
 
-      <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+      <Card>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Signed in as</Text>
         <Text style={[styles.value, { color: colors.text }]}>{session?.user?.email ?? 'Unknown'}</Text>
-      </View>
+      </Card>
 
       <Button label="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} />
 
-      <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+      <Card>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Appearance</Text>
         <Text style={[styles.value, { color: colors.text }]}>Follows your device theme</Text>
-      </View>
+      </Card>
 
-      <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+      <Card>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Notifications</Text>
         {NOTIFY_ROWS.map((row) => (
           <View key={row.key} style={styles.notifyRow}>
@@ -98,40 +98,30 @@ export default function Settings() {
             />
           </View>
         ))}
-      </View>
+      </Card>
 
-      <View style={[styles.card, { backgroundColor: colors.backgroundElement }]}>
+      <Card>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Legal</Text>
-        <Pressable onPress={() => router.push('/privacy')}>
-          <Text style={[styles.link, { color: colors.accent }]}>Privacy Policy</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push('/terms')}>
-          <Text style={[styles.link, { color: colors.accent }]}>Terms of Service</Text>
-        </Pressable>
-      </View>
+        <Button label="Privacy Policy" variant="ghost" onPress={() => router.push('/privacy')} />
+        <Button label="Terms of Service" variant="ghost" onPress={() => router.push('/terms')} />
+      </Card>
 
       <Button label="Log out" variant="secondary" onPress={signOut} />
 
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        label={deleting ? 'Deleting…' : 'Delete account'}
+        variant="danger"
         disabled={deleting}
+        loading={deleting}
         onPress={handleDelete}
-        style={({ pressed }) => [styles.delete, pressed && { opacity: 0.6 }, deleting && { opacity: 0.5 }]}>
-        <Text style={[styles.deleteLabel, { color: colors.danger }]}>
-          {deleting ? 'Deleting…' : 'Delete account'}
-        </Text>
-      </Pressable>
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
-  card: { borderRadius: 14, padding: Spacing.three, gap: Spacing.one },
   label: { fontSize: 13 },
   value: { fontSize: 16, fontWeight: '600' },
-  link: { fontSize: 16, fontWeight: '600', paddingVertical: 2 },
   notifyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 2 },
-  delete: { height: 50, alignItems: 'center', justifyContent: 'center' },
-  deleteLabel: { fontSize: 16, fontWeight: '600' },
 });

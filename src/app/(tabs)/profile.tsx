@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,9 +60,7 @@ export default function Profile() {
         )}
 
         {profile?.defaultVehicle && (
-          <View style={[styles.vehicleChip, { backgroundColor: colors.backgroundElement }]}>
-            <Text style={[styles.vehicleChipText, { color: colors.text }]}>{profile.defaultVehicle}</Text>
-          </View>
+          <Chip label={profile.defaultVehicle} selected onPress={() => router.push('/profile/edit')} />
         )}
 
         <Button label="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} />
@@ -83,12 +83,7 @@ export default function Profile() {
           const s = savedRouteSummary(row);
           return (
             <Link key={row.id} href={{ pathname: '/route/[id]', params: { id: row.id } }} asChild>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.routeCard,
-                  { backgroundColor: colors.backgroundElement },
-                  pressed && { opacity: 0.7 },
-                ]}>
+              <Card onPress={() => {}}>
                 <Text style={[styles.routeTitle, { color: colors.text }]}>{s.title}</Text>
                 <View style={styles.routeMeta}>
                   <View style={[styles.pill, { backgroundColor: bucketColor(s.bucket) }]}>
@@ -96,7 +91,7 @@ export default function Profile() {
                   </View>
                   <Text style={{ color: colors.textSecondary }}>{s.stat}</Text>
                 </View>
-              </Pressable>
+              </Card>
             </Link>
           );
         })}
@@ -125,16 +120,8 @@ const styles = StyleSheet.create({
   fullName: { fontSize: 22, fontWeight: '700', marginTop: Spacing.one },
   username: { fontSize: 15 },
   bio: { fontSize: 14, textAlign: 'center', paddingHorizontal: Spacing.four },
-  vehicleChip: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    borderRadius: 999,
-    marginTop: Spacing.one,
-  },
-  vehicleChipText: { fontSize: 13, fontWeight: '600', textTransform: 'capitalize' },
   section: { fontSize: 20, fontWeight: '600', marginTop: Spacing.two },
   list: { gap: Spacing.two },
-  routeCard: { borderRadius: 14, padding: Spacing.three, gap: Spacing.two },
   routeTitle: { fontSize: 15, fontWeight: '600' },
   routeMeta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   pill: { paddingHorizontal: Spacing.two, paddingVertical: 2, borderRadius: 999 },

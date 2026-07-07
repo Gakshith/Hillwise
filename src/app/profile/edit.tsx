@@ -7,9 +7,9 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PlaceField } from '@/components/place-field';
 import { Screen } from '@/components/ui/screen';
-import { TextField } from '@/components/ui/text-field';
 import { VehiclePicker } from '@/components/vehicle-picker';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -114,15 +114,15 @@ export default function EditProfile() {
         <Button label="Change photo" variant="secondary" onPress={onChangePhoto} />
       </View>
 
-      <TextField label="Name" value={fullName} onChangeText={setFullName} placeholder="Your name" />
-      <TextField
+      <Input label="Name" value={fullName} onChangeText={setFullName} placeholder="Your name" />
+      <Input
         label="Username"
         value={username}
         onChangeText={setUsername}
         placeholder="username"
         autoCapitalize="none"
       />
-      <TextField
+      <Input
         label="Bio"
         value={bio}
         onChangeText={setBio}
@@ -159,7 +159,7 @@ export default function EditProfile() {
         }}
       />
 
-      <Button label="Save" onPress={onSave} loading={saving} />
+      <Button label="Save" variant="primary" onPress={onSave} loading={saving} />
     </Screen>
   );
 }
