@@ -55,3 +55,6 @@ expo-env.d.ts
 agentdb.rvf*
 ruvector.db
 sdd/
+
+# docs live in ../../Documentation/ — reached through the docs symlink
+docs
