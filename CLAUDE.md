@@ -1,27 +1,41 @@
-# Project: Hillwise
+# Hillwise
 
-This source repository lives inside a Superpowers-enabled project container.
-The shared skills library is at `../../../../.claude/skills/` from this repo.
+Cross-platform consumer app — one Expo codebase shipping to iOS, Android and Web.
 
-## MANDATORY: Use the Skills
+## Stack
 
-Before responding to or acting on any task here, check whether a skill applies and use it.
-If there is even a 1% chance a skill applies, read it. Process skills such as
-brainstorming and debugging come first, before clarifying questions or code exploration.
+Expo (SDK 56) · React Native · TypeScript · Supabase (auth + Postgres) ·
+TanStack Query · EAS for builds. Web target is a **SPA**, not static export.
 
-Read skills directly from `../../../../.claude/skills/<skill-name>/SKILL.md` and follow
-them exactly. Index: `../../../../.claude/skills/SUPERPOWERS.md`.
+## Requires Node 22
 
-## Default Workflow
+`.node-version` pins it. Expo SDK 56 fails on newer majors — check `node -v`
+before blaming the code.
 
-brainstorming → using-git-worktrees → writing-plans →
-subagent-driven-development / executing-plans → test-driven-development →
-requesting-code-review / receiving-code-review → verification-before-completion →
-finishing-a-development-branch.
+## Commands
 
-## Repository Conventions
+```bash
+npm start              # Expo dev server (QR + platform picker)
+npm run ios            # iOS simulator
+npm run android        # Android emulator
+npm run web            # web dev server
+npm test               # jest
+npm run typecheck      # tsc --noEmit
+npm run lint           # expo lint
+npm run export:web     # production web bundle
+```
 
-- Specs → `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-- Plans → `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`
-- Worktrees → `.worktrees/`
-- Never commit secrets, `.env` files, large generated outputs, or OS metadata.
+## Layout
+
+- `src/` — app code
+- `supabase/` — migrations and edge functions
+- `jest/` — test setup and helpers
+- `app.json` / `eas.json` — Expo and EAS build config
+
+## Conventions
+
+- Auth-gated screens cannot be verified without signing in — say so rather than
+  claiming a screen works.
+- Restarting the dev server orphans an already-open browser tab on a stale
+  bundle; reload the tab after a restart.
+- Never commit secrets, `.env` files, build output, or OS metadata.

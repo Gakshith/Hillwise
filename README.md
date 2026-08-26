@@ -89,8 +89,9 @@ npm run typecheck   # tsc --noEmit
 npm run lint        # expo lint
 ```
 
-## Superpowers Workflow
+## Projectspace Workflow
 
-- Specs: `docs/superpowers/specs/`
-- Plans: `docs/superpowers/plans/`
-- Worktrees: `.worktrees/`
+- Private memory: `../../memory/`
+- Plans: `../../plans/`
+- Artifacts: `../../artifacts/`
+- Keep projectspace memory/plans out of this GitHub repo unless a document is intentionally public.
