@@ -67,7 +67,7 @@ export default function FinishActivity() {
     return (
       <Screen>
         <Text style={{ color: colors.textSecondary }}>No ride to save.</Text>
-        <Button label="Back" variant="secondary" onPress={() => router.replace('/(tabs)')} />
+        <Button label="Back" variant="secondary" onPress={() => router.replace('/')} />
       </Screen>
     );
   }
@@ -141,7 +141,7 @@ export default function FinishActivity() {
           variant="secondary"
           onPress={() => {
             clearRecordedRide();
-            router.replace('/(tabs)');
+            router.replace('/');
           }}
         />
       </ScrollView>
